@@ -1,383 +1,84 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f172a">
 <title>Vision-AI-Pro • Quiz Battle</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(135deg,#eef7ff,#f5f3ff);color:#17324d;min-height:100vh}
-header{background:linear-gradient(135deg,#2563eb,#6366f1);color:white;text-align:center;padding:26px 15px}
-header h1{margin:0;font-size:30px}header p{margin:8px 0 0;font-size:15px}
-.container{width:92%;max-width:850px;margin:24px auto}
-.card{background:white;border-radius:20px;padding:22px;margin-bottom:20px;box-shadow:0 6px 20px rgba(0,0,0,.10)}
-.card h2{margin-top:0}.battle-title{color:#4338ca}
-.subject-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.subject-btn{border:0;border-radius:15px;padding:18px 10px;font-size:17px;font-weight:bold;cursor:pointer;color:white}
-.math{background:#2563eb}.science{background:#16a34a}.english{background:#9333ea}.sst{background:#ea580c}
-.home-btn,.history-btn{display:inline-block;text-decoration:none;border:0;border-radius:12px;padding:12px 18px;margin:5px;font-weight:bold;cursor:pointer}
-.home-btn{background:#e2e8f0;color:#17324d}.history-btn{background:#7c3aed;color:white}
-.top-row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.badge{background:#eef2ff;color:#4338ca;padding:8px 12px;border-radius:20px;font-weight:bold}
-.progress-box{background:#e5e7eb;height:10px;border-radius:20px;overflow:hidden;margin:18px 0}
-.progress{height:100%;width:0%;background:linear-gradient(90deg,#2563eb,#7c3aed);transition:.3s}
-.timer{color:#dc2626;font-weight:bold}.question{font-size:22px;font-weight:bold;line-height:1.4;margin:25px 0}
-.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.option{border:2px solid #dbeafe;background:#f8fbff;border-radius:14px;padding:15px;font-size:16px;cursor:pointer;text-align:left}
-.option:hover{background:#eff6ff;border-color:#60a5fa}.option.correct{background:#dcfce7;border-color:#22c55e}
-.option.wrong{background:#fee2e2;border-color:#ef4444}.option:disabled{cursor:not-allowed}
-.feedback{margin-top:18px;padding:14px;border-radius:12px;font-weight:bold;display:none}
-.feedback.correct-box{display:block;background:#dcfce7;color:#166534}
-.feedback.wrong-box{display:block;background:#fee2e2;color:#991b1b}
-.next-btn{display:none;width:100%;margin-top:18px;border:0;border-radius:13px;padding:14px;background:#2563eb;color:white;font-size:16px;font-weight:bold;cursor:pointer}
-.result-card{text-align:center}.score-big{font-size:38px;font-weight:bold;color:#2563eb;margin:15px 0}
-.percentage{font-size:20px;font-weight:bold;color:#7c3aed}.result-message{font-size:18px;margin:15px 0 22px}
-.result-btn{border:0;border-radius:12px;padding:13px 18px;margin:5px;font-weight:bold;cursor:pointer}
-.play-again{background:#2563eb;color:white}.back-history{background:#7c3aed;color:white}
-.status{text-align:center;margin-top:12px;font-size:14px;color:#64748b;overflow-wrap:anywhere}
-.hidden{display:none!important}footer{text-align:center;padding:25px;color:#64748b;font-size:13px}
-.battle-input,.battle-select{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:11px;font-size:16px;margin:8px 0 14px}
-.battle-btn{width:100%;;padding:14px;border:0;border-radius:12px;background:#4f46e5;color:white;font-size:16px;font-weight:bold;cursor:pointer;margin:7px 0}
-.battle-btn.green{background:#15803d}.battle-btn.orange{background:#ea580c}.battle-btn.gray{background:#475569}
-.battle-btn:disabled{opacity:.55;cursor:not-allowed}.battle-divider{border:0;border-top:1px solid #e2e8f0;margin:20px 0}
-.battle-code{font-size:27px;font-weight:bold;letter-spacing:4px;color:#4338ca;text-align:center;padding:15px;background:#eef2ff;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
-.battle-info{background:#f8fafc;padding:13px;border-radius:12px;line-height:1.9;margin:12px 0}
-.battle-result-row{padding:12px;margin:8px 0;background:#f1f5f9;border-radius:10px;overflow-wrap:anywhere}
-.notice{font-size:13px;color:#64748b;line-height:1.5}
-@media(max-width:600px){header h1{font-size:25px}.subject-grid,.options{grid-template-columns:1fr}.question{font-size:19px}.card{padding:17px}}
+:root{--bg:#0b1120;--panel:#14223a;--line:#293a55;--text:#e8eefb;--muted:#9aabc5;--blue:#477cff;--violet:#8b5cf6;--green:#22c55e;--orange:#f59e0b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#243d70 0,transparent 42%),var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}button,input,select{font:inherit}.app{display:flex;min-height:100vh}.sidebar{width:245px;flex:0 0 245px;background:#0d1729;border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column;gap:24px}.brand{display:flex;align-items:center;gap:11px;padding:5px 8px 18px;border-bottom:1px solid var(--line)}.brand-icon{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--violet));display:grid;place-items:center;font-size:22px}.brand strong{display:block}.brand small{color:var(--muted);font-size:10px}.nav-label{font-size:10px;color:#70829f;letter-spacing:1.5px;font-weight:bold;padding:0 10px}.nav{display:grid;gap:7px;margin-top:9px}.nav a{display:flex;gap:12px;text-decoration:none;color:#b8c6dc;border-radius:12px;padding:12px;font-size:13px;font-weight:bold}.nav a:hover,.nav .active{background:#1b2b47;color:white}.nav .active{box-shadow:inset 3px 0 var(--blue)}.side-note{margin-top:auto;border:1px solid var(--line);background:#13213a;border-radius:14px;padding:13px;color:var(--muted);font-size:12px;line-height:1.6}.side-note b{color:white}.main{flex:1;min-width:0}.topbar{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 30px;background:#0d1729dd;position:sticky;top:0;z-index:3}.top-title{font-weight:bold;font-size:14px}.top-sub{color:var(--muted);font-size:11px;margin-top:4px}.user-chip{border:1px solid var(--line);border-radius:30px;padding:8px 12px;font-size:11px;color:#cbd7ea}.content{max-width:1080px;margin:auto;padding:28px 28px 50px}.hero{border:1px solid #344b77;background:linear-gradient(120deg,#172c50,#25204c 72%,#192d4d);border-radius:22px;padding:28px;position:relative;overflow:hidden;margin-bottom:20px}.hero:after{content:"🏆";position:absolute;right:35px;top:15px;font-size:85px;opacity:.13}.eyebrow{color:#a5baff;font-size:10px;letter-spacing:1.8px;font-weight:bold}.hero h1{font-size:clamp(26px,4vw,38px);margin:10px 0}.hero p{color:#c1cde3;max-width:620px;line-height:1.6;margin:0}.card{background:linear-gradient(180deg,#14223a,#111c30);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:18px;box-shadow:0 16px 40px #0003}.card h2{font-size:19px;margin-top:0}.card h3{font-size:15px;margin-top:0}.muted{color:var(--muted);font-size:12px;line-height:1.6}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}.field-label{display:block;font-size:12px;color:#bdcbe0;font-weight:bold;margin:10px 0 7px}.field{width:100%;background:#0c1729;border:1px solid #344762;color:white;padding:13px;border-radius:11px;outline:none}.field:focus{border-color:#7298ff}.btn{border:0;border-radius:11px;padding:13px 16px;font-weight:bold;color:white;background:linear-gradient(120deg,var(--blue),var(--violet));width:100%;margin-top:10px}.btn.green{background:linear-gradient(120deg,#159957,#22c55e)}.btn.orange{background:linear-gradient(120deg,#d97706,#f59e0b)}.btn.ghost{background:#1c2b45;border:1px solid #344762}.btn:disabled{opacity:.5;cursor:not-allowed}.btn-row{display:flex;gap:10px;flex-wrap:wrap}.btn-row .btn{flex:1;min-width:140px}.subject-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.subject-btn{border:1px solid #3a4e6e;border-radius:14px;padding:18px 8px;background:#1a2c49;color:white;font-weight:bold}.subject-btn:hover{border-color:#829fff}.hidden{display:none!important}.status{text-align:center;color:#a9bad4;font-size:12px;line-height:1.5;overflow-wrap:anywhere;margin-top:10px}.code{font-size:27px;letter-spacing:5px;text-align:center;color:#c7d2fe;background:#101d36;border:1px dashed #6179b5;border-radius:13px;padding:16px;margin:14px 0;font-weight:900;overflow-wrap:anywhere}.info-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.info{background:#0d192c;border:1px solid var(--line);border-radius:11px;padding:11px}.info small{display:block;color:var(--muted);font-size:9px;text-transform:uppercase}.info b{display:block;margin-top:6px;font-size:13px}.pill{display:inline-block;padding:6px 10px;border-radius:30px;background:#25375a;color:#c7d2fe;font-size:11px;font-weight:bold}.progress-track{height:9px;border-radius:20px;background:#27364e;overflow:hidden;margin:18px 0}.progress{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--violet));transition:width .25s}.quiz-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.question{font-size:clamp(19px,3vw,25px);line-height:1.45;font-weight:bold;margin:25px 0}.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}.option{border:1px solid #344762;background:#0e1a2d;color:#e5edfa;border-radius:12px;padding:15px;text-align:left;line-height:1.4}.option:hover:not(:disabled){border-color:#7798ef;background:#172b4a}.option.correct{background:#123b31;border-color:#22c55e}.option.wrong{background:#47232d;border-color:#fb7185}.option:disabled{cursor:default;opacity:1}.feedback{padding:13px;border-radius:11px;margin-top:15px;font-weight:bold;font-size:13px;display:none}.feedback.good{display:block;background:#123b31;color:#9af0c0}.feedback.bad{display:block;background:#47232d;color:#ffc0ca}.timer{color:#fca5a5;font-weight:bold}.result{text-align:center;padding:20px}.score{font-size:43px;color:#a5baff;font-weight:900;margin:16px}.result-row{background:#0d192c;border:1px solid var(--line);padding:13px;border-radius:11px;margin:8px 0;font-size:13px}.notice{border:1px solid #6b5528;background:#332b1b;color:#f7dca0;border-radius:11px;padding:12px;font-size:11px;line-height:1.5;margin-top:14px}footer{text-align:center;color:#71829d;font-size:11px;padding:15px}
+@media(max-width:850px){.sidebar{width:70px;flex-basis:70px;padding:17px 8px}.brand{justify-content:center}.brand-copy,.nav-label,.nav-text,.side-note{display:none}.nav a{justify-content:center;font-size:18px;padding:13px 4px}.topbar{padding:0 18px}.content{padding:20px 17px}}@media(max-width:600px){.sidebar{display:none}.topbar{height:58px}.content{padding:15px 11px 30px}.hero{padding:21px}.hero:after{right:10px;font-size:62px}.grid2,.options{grid-template-columns:1fr}.subject-grid{grid-template-columns:1fr 1fr}.info-grid{grid-template-columns:1fr 1fr}.card{padding:16px}.code{font-size:22px}}
 </style>
 </head>
 <body>
-<header><h1>🏆 Quiz Battle</h1><p>Learn • Play • Challenge Yourself</p></header>
-<div class="container">
-
-<section id="friendBattleCard" class="card">
-<h2 class="battle-title">⚔️ Friend Battle</h2>
-<p>Create a battle and invite your friend using a Battle Code.</p>
-<h3>🎮 Create New Battle</h3>
-<label for="createSubject"><b>Select Subject</b></label>
-<select id="createSubject" class="battle-select">
-<option value="Maths">Maths</option><option value="Science">Science</option>
-<option value="English">English</option><option value="SST">SST</option>
-</select>
-<p class="notice">This version has 5 questions per subject. Both players should use the same subject.</p>
-<button id="createBattleBtn" class="battle-btn" onclick="createBattle()">➕ Create Battle</button>
-<hr class="battle-divider">
-<h3>🔑 Join Friend's Battle</h3>
-<input id="joinCodeInput" class="battle-input" type="text" maxlength="8" placeholder="Enter 8-character Battle Code" autocomplete="off">
-<button id="joinBattleBtn" class="battle-btn green" onclick="joinBattle()">🤝 Join Battle</button>
-<div id="battleMessage" class="status" aria-live="polite"></div>
-</section>
-
-<section id="battleLobby" class="card hidden">
-<h2>🏆 Battle Lobby</h2>
-<div id="battleCodeDisplay" class="battle-code">--------</div>
-<div class="battle-info">
-<div><b>Subject:</b> <span id="lobbySubject">-</span></div>
-<div><b>Questions:</b> <span id="lobbyQuestions">-</span></div>
-<div><b>Status:</b> <span id="lobbyStatus">waiting</span></div>
-<div><b>Your Role:</b> <span id="lobbyRole">Player</span></div>
-</div>
-<button class="battle-btn gray" onclick="copyBattleCode()">📋 Copy Battle Code</button>
-<button id="startBattleBtn" class="battle-btn green hidden" onclick="startBattle()">🚀 Start Battle</button>
-<button id="playBattleBtn" class="battle-btn hidden" onclick="playBattleQuiz()">🎯 Play Battle Quiz</button>
-<button id="submitBattleScoreBtn" class="battle-btn orange hidden" onclick="submitCurrentBattleScore()">📤 Submit My Score</button>
-<button id="finishBattleBtn" class="battle-btn orange hidden" onclick="finishBattle()">🏁 Finish Battle</button>
-<button id="refreshResultsBtn" class="battle-btn gray" onclick="refreshBattleResults()">🔄 Refresh Battle Results / Status</button>
-<div id="battleLobbyMessage" class="status" aria-live="polite"></div>
-<div id="battleResults"></div>
-<p class="notice">Important: This frontend connects to the six existing Friend Battle RPC functions. Same-question synchronization and server-side answer verification are not implemented yet. Do not use this as a tamper-proof competitive system.</p>
-<button class="home-btn" onclick="leaveBattleScreen()">⬅️ Back</button>
-</section>
-
-<section id="subjectScreen" class="card">
-<h2>🎯 Choose Your Subject</h2><p>Pick a subject and start your solo quiz.</p>
-<div class="subject-grid">
-<button class="subject-btn math" onclick="startQuiz('Maths',false)">🧮 Maths</button>
-<button class="subject-btn science" onclick="startQuiz('Science',false)">🔬 Science</button>
-<button class="subject-btn english" onclick="startQuiz('English',false)">📚 English</button>
-<button class="subject-btn sst" onclick="startQuiz('SST',false)">🌍 SST</button>
-</div>
-<div style="text-align:center;margin-top:20px">
-<a href="index.html"><button class="home-btn">🏠 Home</button></a>
-<a href="History.html"><button class="history-btn">📚 History</button></a>
-</div>
-</section>
-
-<section id="quizScreen" class="card hidden">
-<div class="top-row"><div id="subjectBadge" class="badge">🏆 Quiz</div><div id="scoreBadge" class="badge">Score: 0</div><div class="timer" id="timer">⏱️ 15</div></div>
-<div class="progress-box"><div id="progress" class="progress"></div></div>
-<div id="questionNumber">Question 1 of 5</div><div id="questionText" class="question">Question</div>
-<div id="options" class="options"></div><div id="feedback" class="feedback"></div>
-<button id="nextBtn" class="next-btn" onclick="nextQuestion()">➡️ Next Question</button>
-</section>
-
-<section id="resultScreen" class="card result-card hidden">
-<h2>🎉 Quiz Completed!</h2><div id="finalScore" class="score-big">0 / 5</div>
-<div id="finalPercentage" class="percentage">0%</div><div id="resultMessage" class="result-message">Great job!</div>
-<button class="result-btn play-again" onclick="playAgain()">🔄 Back / Play Again</button>
-<a href="History.html"><button class="result-btn back-history">📚 View History</button></a><br>
-<a href="index.html"><button class="home-btn">🏠 Home</button></a>
-<div id="saveStatus" class="status"></div><div id="backendStatus" class="status"></div><div id="battleScoreStatus" class="status"></div>
-</section>
-</div>
-<footer>Vision-AI-Pro</footer>
-
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brand-icon">👁️</div><div class="brand-copy"><strong>Vision-AI-Pro</strong><small>LEARN • PRACTICE • GROW</small></div></div>
+ <div><div class="nav-label">WORKSPACE</div><nav class="nav">
+ <a href="index.html"><span>⌂</span><span class="nav-text">Home</span></a><a href="Chat.html"><span>✦</span><span class="nav-text">AI Chat</span></a><a href="PhotoSolver.html"><span>▧</span><span class="nav-text">Photo Solver</span></a><a class="active" href="QuizBattle.html"><span>⚔</span><span class="nav-text">Quiz Battle</span></a><a href="History.html"><span>◷</span><span class="nav-text">History</span></a></nav></div>
+ <div><div class="nav-label">ACCOUNT</div><nav class="nav"><a href="Settings.html"><span>⚙</span><span class="nav-text">Settings</span></a></nav></div>
+ <div class="side-note"><b>Keep learning.</b><br>Every question is a chance to improve.</div>
+</aside>
+<main class="main">
+ <div class="topbar"><div><div class="top-title">Quiz Battle</div><div class="top-sub">Solo practice and secure friend challenges</div></div><div class="user-chip" id="accountStatus">Checking login…</div></div>
+ <div class="content">
+  <section class="hero"><div class="eyebrow">VISION-AI-PRO • LEARNING ARENA</div><h1>Challenge your knowledge.</h1><p>Practice on your own or invite a friend. Friend Battle questions and answer checking come from the secure database.</p></section>
+  <section id="friendBattleCard" class="card"><h2>⚔️ Friend Battle</h2><p class="muted">Create a room, share its code, and play against one friend.</p>
+   <div class="grid2"><div><h3>Create a battle</h3><label class="field-label" for="createSubject">Subject</label><select id="createSubject" class="field"><option>Maths</option><option>Science</option><option>English</option><option>SST</option></select><label class="field-label" for="createCount">Number of questions</label><select id="createCount" class="field"><option value="5">5 questions</option></select><button id="createBattleBtn" class="btn" onclick="createBattle()">＋ Create Battle</button></div>
+   <div><h3>Join a friend's battle</h3><label class="field-label" for="joinCodeInput">8-character battle code</label><input id="joinCodeInput" class="field" maxlength="8" placeholder="Enter battle code" autocomplete="off"><button id="joinBattleBtn" class="btn green" onclick="joinBattle()">↗ Join Battle</button><p class="muted">Ask the host to send you the exact code.</p></div></div><div id="battleMessage" class="status" aria-live="polite"></div>
+  </section>
+  <section id="battleLobby" class="card hidden"><div class="quiz-head"><h2>🏆 Battle Lobby</h2><span class="pill" id="lobbyStatus">WAITING</span></div><div id="battleCodeDisplay" class="code">--------</div>
+   <div class="info-grid"><div class="info"><small>Subject</small><b id="lobbySubject">—</b></div><div class="info"><small>Questions</small><b id="lobbyQuestions">—</b></div><div class="info"><small>Your role</small><b id="lobbyRole">—</b></div><div class="info"><small>Players</small><b id="lobbyPlayers">—</b></div></div>
+   <div class="btn-row"><button class="btn ghost" onclick="copyBattleCode()">Copy code</button><button id="startBattleBtn" class="btn green hidden" onclick="startBattle()">Start battle</button><button id="playBattleBtn" class="btn hidden" onclick="playBattleQuiz()">Play questions</button><button id="finishPlayerBtn" class="btn orange hidden" onclick="finishMyBattle()">Finish my game</button><button class="btn ghost" onclick="refreshBattleResults()">Refresh status / results</button></div>
+   <div id="battleLobbyMessage" class="status" aria-live="polite"></div><div id="battleResults"></div><div class="notice">The server checks each answer and calculates scores. A battle is completed after both players finish.</div><button class="btn ghost" onclick="leaveBattleScreen()">← Back to quiz home</button>
+  </section>
+  <section id="subjectScreen" class="card"><h2>🎯 Solo Practice</h2><p class="muted">Choose a subject and practise at your own pace.</p><div class="subject-grid"><button class="subject-btn" onclick="startSoloQuiz('Maths')">🧮 Maths</button><button class="subject-btn" onclick="startSoloQuiz('Science')">🔬 Science</button><button class="subject-btn" onclick="startSoloQuiz('English')">📚 English</button><button class="subject-btn" onclick="startSoloQuiz('SST')">🌍 SST</button></div><div class="btn-row" style="margin-top:18px"><a class="btn ghost" href="index.html" style="text-align:center;text-decoration:none">⌂ Home</a><a class="btn ghost" href="History.html" style="text-align:center;text-decoration:none">◷ History</a></div></section>
+  <section id="quizScreen" class="card hidden"><div class="quiz-head"><span class="pill" id="subjectBadge">QUIZ</span><span class="pill" id="scoreBadge">Score: 0</span><span class="timer" id="timer">⏱ 15</span></div><div class="progress-track"><div id="progress" class="progress"></div></div><div class="muted" id="questionNumber">Question 1</div><div id="questionText" class="question"></div><div id="options" class="options"></div><div id="feedback" class="feedback" aria-live="polite"></div><button id="nextBtn" class="btn hidden" onclick="nextQuestion()">Next question →</button></section>
+  <section id="resultScreen" class="card result hidden"><h2 id="resultTitle">🎉 Quiz completed</h2><div id="finalScore" class="score">0 / 5</div><div id="finalPercentage" class="pill">0%</div><p id="resultMessage" class="muted"></p><div id="saveStatus" class="status"></div><div id="backendStatus" class="status"></div><div class="btn-row"><button class="btn" onclick="playAgain()">Play again</button><a class="btn ghost" href="History.html" style="text-align:center;text-decoration:none">View History</a></div></section>
+ </div><footer>Vision-AI-Pro • Learn something new every day</footer>
+</main></div>
 <script>
-/* SUPABASE CONFIG */
-const SUPABASE_URL = "https://swyvrgpapuralxngfoxd.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_3BE4yCQ_mcVmKDGIvG4mNQ_Etl_7JQr";
-const VAP_API_URL = SUPABASE_URL + "/functions/v1/vap-api";
-let supabaseClient = null;
-try {
-  if (window.supabase) {
-    supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-  }
-} catch (e) { console.error("Supabase initialization:", e); }
+"use strict";
+const SUPABASE_URL="https://swyvrgpapuralxngfoxd.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_3BE4yCQ_mcVmKDGIvG4mNQ_Etl_7JQr";
+const VAP_API_URL=SUPABASE_URL+"/functions/v1/vap-api";
+let supabaseClient=null;try{if(window.supabase)supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);}catch(e){console.error(e);}
+const soloQuizzes={
+Maths:[{q:"5 + 3 = ?",o:["6","7","8","9"],a:"8"},{q:"12 - 5 = ?",o:["5","6","7","8"],a:"7"},{q:"6 × 4 = ?",o:["20","22","24","26"],a:"24"},{q:"36 ÷ 6 = ?",o:["4","5","6","7"],a:"6"},{q:"10² = ?",o:["20","50","100","200"],a:"100"}],
+Science:[{q:"Which organ pumps blood in our body?",o:["Lungs","Heart","Brain","Kidney"],a:"Heart"},{q:"What is the basic unit of life?",o:["Tissue","Organ","Cell","Atom"],a:"Cell"},{q:"Which gas do plants use for photosynthesis?",o:["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],a:"Carbon dioxide"},{q:"What force pulls objects towards Earth?",o:["Friction","Gravity","Magnetism","Pressure"],a:"Gravity"},{q:"Which planet is known as the Red Planet?",o:["Earth","Mars","Jupiter","Venus"],a:"Mars"}],
+English:[{q:"What is the opposite of 'hot'?",o:["Warm","Cold","Big","Fast"],a:"Cold"},{q:"What is the plural of 'child'?",o:["Childs","Childes","Children","Childrens"],a:"Children"},{q:"Which word is a noun?",o:["Run","Beautiful","School","Quickly"],a:"School"},{q:"What is the past tense of 'go'?",o:["Goed","Gone","Went","Going"],a:"Went"},{q:"Choose the correct article: ___ apple",o:["A","An","The","No article"],a:"An"}],
+SST:[{q:"What is the capital of India?",o:["Mumbai","Kolkata","New Delhi","Chennai"],a:"New Delhi"},{q:"How many states are there in India?",o:["26","27","28","29"],a:"28"},{q:"Which is the largest continent?",o:["Africa","Asia","Europe","Australia"],a:"Asia"},{q:"India is located in which continent?",o:["Asia","Europe","Africa","South America"],a:"Asia"},{q:"What is the national currency of India?",o:["Dollar","Rupee","Pound","Euro"],a:"Rupee"}]};
+const $=id=>document.getElementById(id),show=id=>$(id).classList.remove("hidden"),hide=id=>$(id).classList.add("hidden"),say=(id,t)=>$(id).textContent=t,arr=v=>Array.isArray(v)?v:[];
+let currentUser=null,currentBattle=null,isHost=false,battleQuestions=[],battleIndex=0,battleAnswered=false,battleFinished=false,battleScore=0;
+let mode="solo",soloSubject="",soloIndex=0,soloScore=0,soloAnswered=false,soloTimer=null,soloTime=15,soloFinishing=false;
+async function requireUser(){if(!supabaseClient)throw Error("Supabase connection unavailable. Check internet and reload.");const {data,error}=await supabaseClient.auth.getUser();if(error)throw Error(error.message);if(!data.user)throw Error("Please log in to Vision-AI-Pro first.");currentUser=data.user;return data.user;}
+async function rpc(name,args){await requireUser();const {data,error}=await supabaseClient.rpc(name,args);if(error){console.error(name,error);throw Error(error.message||"Request failed.");}const r=Array.isArray(data)&&data.length===1?data[0]:data;if(!r||r.success!==true)throw Error(r&&r.error?r.error:"Server did not confirm success.");return r;}
+async function account(){try{const u=await requireUser();say("accountStatus",u.email||"Signed in");}catch(e){say("accountStatus","Login required");}}account();
+function busy(id,on,label){$(id).disabled=on;if(label)$(id).textContent=label;}
+function resetBattle(){battleQuestions=[];battleIndex=0;battleAnswered=false;battleFinished=false;battleScore=0;}
+async function createBattle(){const subject=$("createSubject").value,total=Number($("createCount").value);busy("createBattleBtn",true,"Creating…");say("battleMessage","Creating battle…");try{resetBattle();const r=await rpc("vap_create_quiz_battle",{p_subject:subject,p_total_questions:total});currentBattle={battle_id:r.battle_id,join_code:r.join_code,subject:r.subject||subject,total_questions:Number(r.total_questions)||total,status:r.status||"waiting"};isHost=true;renderLobby();say("battleMessage","Battle created. Share the code with your friend.");}catch(e){say("battleMessage","⚠ "+e.message);}finally{busy("createBattleBtn",false,"＋ Create Battle");}}
+async function joinBattle(){const code=$("joinCodeInput").value.trim().toUpperCase();if(!/^[A-Z0-9]{8}$/.test(code)){say("battleMessage","Enter the complete 8-character code.");return;}busy("joinBattleBtn",true,"Joining…");say("battleMessage","Joining battle…");try{resetBattle();const r=await rpc("vap_join_quiz_battle",{p_join_code:code});currentBattle={battle_id:r.battle_id,join_code:r.join_code||code,subject:r.subject,total_questions:Number(r.total_questions)||5,status:r.status||"waiting"};isHost=false;renderLobby();say("battleMessage","Joined successfully. Wait for host to start.");}catch(e){say("battleMessage","⚠ "+e.message);}finally{busy("joinBattleBtn",false,"↗ Join Battle");}}
+function renderLobby(){if(!currentBattle)return;hide("friendBattleCard");hide("subjectScreen");hide("quizScreen");hide("resultScreen");show("battleLobby");say("battleCodeDisplay",currentBattle.join_code||"--------");say("lobbySubject",currentBattle.subject||"—");say("lobbyQuestions",String(currentBattle.total_questions||"—"));say("lobbyRole",isHost?"Host":"Player");say("lobbyStatus",(currentBattle.status||"waiting").toUpperCase());hide("startBattleBtn");hide("playBattleBtn");hide("finishPlayerBtn");if(currentBattle.status==="waiting"&&isHost)show("startBattleBtn");if(currentBattle.status==="active"&&!battleFinished)show("playBattleBtn");if(currentBattle.status==="active"&&battleQuestions.length&&battleIndex>=battleQuestions.length)show("finishPlayerBtn");}
+async function copyBattleCode(){if(!currentBattle)return;try{await navigator.clipboard.writeText(currentBattle.join_code);say("battleLobbyMessage","Battle code copied.");}catch(e){window.prompt("Copy this code:",currentBattle.join_code);}}
+async function startBattle(){if(!currentBattle||!isHost)return;busy("startBattleBtn",true,"Starting…");try{const r=await rpc("vap_start_quiz_battle",{p_battle_id:currentBattle.battle_id});currentBattle.status=r.status||"active";renderLobby();say("battleLobbyMessage","Battle started. Both players can load questions.");}catch(e){say("battleLobbyMessage","⚠ "+e.message);}finally{busy("startBattleBtn",false,"Start battle");}}
+async function loadBattleQuestions(){const r=await rpc("vap_get_quiz_battle_questions",{p_battle_id:currentBattle.battle_id});const rows=arr(r.questions);if(!rows.length)throw Error("No questions returned. Check the question bank for this subject.");battleQuestions=rows.map((q,i)=>{let options=q.options;if(typeof options==="string"){try{options=JSON.parse(options);}catch(_){options=[];}}if(!Array.isArray(options)||options.length<2)throw Error("A question has invalid options.");return{id:q.id,question_order:Number(q.question_order)||i+1,question_text:q.question_text,options};});if(battleQuestions.length!==Number(currentBattle.total_questions))throw Error("Server returned a different number of questions than selected.");}
+async function playBattleQuiz(){if(!currentBattle||currentBattle.status!=="active"){say("battleLobbyMessage","Battle is not active. Refresh status.");return;}try{say("battleLobbyMessage","Loading secure questions…");await loadBattleQuestions();mode="battle";battleIndex=0;battleAnswered=false;battleFinished=false;battleScore=0;hide("battleLobby");show("quizScreen");showBattleQuestion();}catch(e){say("battleLobbyMessage","⚠ "+e.message);}}
+function showBattleQuestion(){clearInterval(soloTimer);const q=battleQuestions[battleIndex];if(!q){finishBattleQuestions();return;}say("subjectBadge","⚔ Friend Battle • "+currentBattle.subject);say("scoreBadge","Server score: "+battleScore);say("questionNumber","Question "+(battleIndex+1)+" of "+battleQuestions.length);say("questionText",q.question_text);$("progress").style.width=((battleIndex+1)/battleQuestions.length*100)+"%";$("options").innerHTML="";q.options.forEach(v=>{const b=document.createElement("button");b.className="option";b.textContent=String(v);b.onclick=()=>submitBattleAnswer(v);$("options").appendChild(b);});$("feedback").className="feedback";say("feedback","");hide("nextBtn");battleAnswered=false;say("timer","Server verified");}
+async function submitBattleAnswer(answer){if(battleAnswered)return;battleAnswered=true;document.querySelectorAll("#options .option").forEach(b=>b.disabled=true);try{const q=battleQuestions[battleIndex];const r=await rpc("vap_submit_quiz_battle_answer",{p_battle_id:currentBattle.battle_id,p_question_id:q.id,p_answer:String(answer)});battleScore=Number(r.score)||0;say("scoreBadge","Server score: "+battleScore);$("feedback").className="feedback "+(r.correct?"good":"bad");say("feedback",r.correct?"Correct answer! ✓":"Answer recorded.");}catch(e){battleAnswered=false;document.querySelectorAll("#options .option").forEach(b=>b.disabled=false);$("feedback").className="feedback bad";say("feedback","⚠ "+e.message);return;}show("nextBtn");$("nextBtn").textContent=battleIndex===battleQuestions.length-1?"Finish questions →":"Next question →";}
+function nextQuestion(){if(mode==="battle"){if(!battleAnswered)return;battleIndex++;if(battleIndex<battleQuestions.length)showBattleQuestion();else finishBattleQuestions();}else{if(!soloAnswered)return;soloIndex++;if(soloIndex<soloQuizzes[soloSubject].length)showSoloQuestion();else finishSoloQuiz();}}
+function finishBattleQuestions(){hide("quizScreen");show("resultScreen");$("resultTitle").textContent="⚔ Battle questions completed";say("finalScore","Answers submitted");say("finalPercentage","Score verified by server");say("resultMessage","Your answers have been checked and your score is stored securely. Finish your player session to complete the battle.");say("saveStatus","");say("backendStatus","");show("battleLobby");renderLobby();show("finishPlayerBtn");say("battleLobbyMessage","All questions answered. Tap Finish my game.");}
+async function finishMyBattle(){if(!currentBattle)return;busy("finishPlayerBtn",true,"Finishing…");try{const r=await rpc("vap_finish_quiz_battle_player",{p_battle_id:currentBattle.battle_id});battleFinished=true;currentBattle.status=r.status||currentBattle.status;renderLobby();say("battleLobbyMessage",r.status==="completed"?"Both players finished. Battle completed!":"Your game is finished. Waiting for your friend.");await refreshBattleResults();}catch(e){say("battleLobbyMessage","⚠ "+e.message);}finally{busy("finishPlayerBtn",false,"Finish my game");}}
+async function refreshBattleResults(){if(!currentBattle)return;say("battleLobbyMessage","Refreshing battle status…");try{const r=await rpc("vap_get_quiz_battle_results",{p_battle_id:currentBattle.battle_id});const result=r.result||r;currentBattle.status=result.status||currentBattle.status;renderLobby();const players=arr(result.players),box=$("battleResults");box.innerHTML="";const h=document.createElement("h3");h.textContent="🏆 Battle results";box.appendChild(h);say("lobbyPlayers",players.length+" / 2");if(!players.length){const p=document.createElement("p");p.className="muted";p.textContent="No player results yet.";box.appendChild(p);}players.forEach((p,i)=>{const row=document.createElement("div");row.className="result-row";row.textContent=(p.player||("Player "+(i+1)))+" • Score: "+(Number(p.score)||0)+" • "+(p.finished?"Finished":"In progress");box.appendChild(row);});if(currentBattle.status==="completed"&&players.length===2){const a=Number(players[0].score)||0,b=Number(players[1].score)||0;const row=document.createElement("div");row.className="result-row";row.textContent=a===b?"🤝 It's a tie!":"🏆 "+(a>b?(players[0].player||"Player 1"):(players[1].player||"Player 2"))+" wins!";box.appendChild(row);}say("battleLobbyMessage","Status: "+currentBattle.status);}catch(e){say("battleLobbyMessage","⚠ Refresh failed: "+e.message);}}
+function leaveBattleScreen(){clearInterval(soloTimer);currentBattle=null;isHost=false;resetBattle();mode="solo";hide("battleLobby");hide("quizScreen");hide("resultScreen");show("friendBattleCard");show("subjectScreen");say("battleMessage","");say("battleLobbyMessage","");$("battleResults").innerHTML="";}
 
-const quizzes = {
- Maths:[
-  {q:"5 + 3 = ?",o:["6","7","8","9"],a:"8"},
-  {q:"12 - 5 = ?",o:["5","6","7","8"],a:"7"},
-  {q:"6 × 4 = ?",o:["20","22","24","26"],a:"24"},
-  {q:"36 ÷ 6 = ?",o:["4","5","6","7"],a:"6"},
-  {q:"10² = ?",o:["20","50","100","200"],a:"100"}],
- Science:[
-  {q:"Which organ pumps blood in our body?",o:["Lungs","Heart","Brain","Kidney"],a:"Heart"},
-  {q:"What is the basic unit of life?",o:["Tissue","Organ","Cell","Atom"],a:"Cell"},
-  {q:"Which gas do plants use for photosynthesis?",o:["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],a:"Carbon dioxide"},
-  {q:"What force pulls objects towards Earth?",o:["Friction","Gravity","Magnetism","Pressure"],a:"Gravity"},
-  {q:"Which planet is known as the Red Planet?",o:["Earth","Mars","Jupiter","Venus"],a:"Mars"}],
- English:[
-  {q:"What is the opposite of 'hot'?",o:["Warm","Cold","Big","Fast"],a:"Cold"},
-  {q:"What is the plural of 'child'?",o:["Childs","Childes","Children","Childrens"],a:"Children"},
-  {q:"Which word is a noun?",o:["Run","Beautiful","School","Quickly"],a:"School"},
-  {q:"What is the past tense of 'go'?",o:["Goed","Gone","Went","Going"],a:"Went"},
-  {q:"Choose the correct article: ___ apple",o:["A","An","The","No article"],a:"An"}],
- SST:[
-  {q:"What is the capital of India?",o:["Mumbai","Kolkata","New Delhi","Chennai"],a:"New Delhi"},
-  {q:"How many states are there in India?",o:["26","27","28","29"],a:"28"},
-  {q:"Which is the largest continent?",o:["Africa","Asia","Europe","Australia"],a:"Asia"},
-  {q:"India is located in which continent?",o:["Asia","Europe","Africa","South America"],a:"Asia"},
-  {q:"What is the national currency of India?",o:["Dollar","Rupee","Pound","Euro"],a:"Rupee"}]
-};
-
-let subject="",questionIndex=0,score=0,timer=null,timeLeft=15,answered=false,quizFinishing=false;
-let isBattleGame=false,currentBattle=null,currentUserId=null,battleIsHost=false;
-let battleQuizCompleted=false,battleScoreSubmitted=false,battleLastScore=null;
-
-function el(id){return document.getElementById(id)}
-function setText(id,value){if(el(id))el(id).textContent=value}
-function showElement(id){if(el(id))el(id).classList.remove("hidden")}
-function hideElement(id){if(el(id))el(id).classList.add("hidden")}
-function normalizeRpcData(data){return Array.isArray(data)&&data.length===1?data[0]:data}
-
-async function getLoggedInUser(){
- if(!supabaseClient)throw new Error("Supabase connection is unavailable. Check internet and reload.");
- const {data,error}=await supabaseClient.auth.getUser();
- if(error)throw new Error("Login check failed: "+error.message);
- if(!data||!data.user)throw new Error("Please login to Vision-AI-Pro first.");
- currentUserId=data.user.id;return data.user;
-}
-async function callBattleRPC(name,args){
- await getLoggedInUser();
- const {data,error}=await supabaseClient.rpc(name,args);
- if(error){console.error(name,error);throw new Error(error.message||"Battle request failed.");}
- const result=normalizeRpcData(data);
- if(!result||result.success!==true)throw new Error(result&&result.error?result.error:"Backend did not confirm success.");
- return result;
-}
-function resetBattleProgress(){
- battleQuizCompleted=false;battleScoreSubmitted=false;battleLastScore=null;
-}
-async function createBattle(){
- const button=el("createBattleBtn"),message=el("battleMessage"),selected=el("createSubject").value;
- if(!quizzes[selected]){message.textContent="Select a valid subject.";return;}
- button.disabled=true;message.textContent="Creating battle...";
- try{
-  resetBattleProgress();
-  const r=await callBattleRPC("vap_create_quiz_battle",{p_subject:selected,p_total_questions:quizzes[selected].length});
-  currentBattle={battle_id:r.battle_id,join_code:r.join_code,subject:r.subject||selected,total_questions:Number(r.total_questions)||5,status:r.status||"waiting"};
-  battleIsHost=true;renderBattleLobby();message.textContent="✅ Battle created. Share the code with your friend.";
- }catch(e){console.error(e);message.textContent="⚠️ "+e.message;}
- finally{button.disabled=false;}
-}
-async function joinBattle(){
- const button=el("joinBattleBtn"),message=el("battleMessage"),code=el("joinCodeInput").value.trim().toUpperCase();
- if(code.length!==8){message.textContent="Enter the complete 8-character Battle Code.";return;}
- button.disabled=true;message.textContent="Joining battle...";
- try{
-  resetBattleProgress();
-  const r=await callBattleRPC("vap_join_quiz_battle",{p_join_code:code});
-  currentBattle={battle_id:r.battle_id,join_code:r.join_code||code,subject:r.subject,total_questions:Number(r.total_questions)||5,status:r.status||"waiting"};
-  battleIsHost=false;renderBattleLobby();message.textContent="✅ Joined successfully. Refresh status after host starts.";
- }catch(e){console.error(e);message.textContent="⚠️ "+e.message;}
- finally{button.disabled=false;}
-}
-function renderBattleLobby(){
- if(!currentBattle)return;
- hideElement("friendBattleCard");hideElement("subjectScreen");hideElement("quizScreen");hideElement("resultScreen");showElement("battleLobby");
- setText("battleCodeDisplay",currentBattle.join_code||"--------");
- setText("lobbySubject",currentBattle.subject||"-");setText("lobbyQuestions",currentBattle.total_questions||"-");
- setText("lobbyStatus",currentBattle.status||"waiting");setText("lobbyRole",battleIsHost?"Host":"Player");
- hideElement("startBattleBtn");hideElement("playBattleBtn");hideElement("submitBattleScoreBtn");hideElement("finishBattleBtn");
- if(currentBattle.status==="waiting"&&battleIsHost)showElement("startBattleBtn");
- if(currentBattle.status==="active"){
-  if(battleScoreSubmitted){showElement("submitBattleScoreBtn");el("submitBattleScoreBtn").disabled=true;setText("submitBattleScoreBtn","✅ Score Submitted");}
-  else if(battleQuizCompleted){showElement("submitBattleScoreBtn");el("submitBattleScoreBtn").disabled=false;setText("submitBattleScoreBtn","📤 Submit My Score");}
-  else{showElement("playBattleBtn");}
-  if(battleIsHost)showElement("finishBattleBtn");
- }
- if(currentBattle.status==="completed"){hideElement("playBattleBtn");hideElement("submitBattleScoreBtn");hideElement("finishBattleBtn");}
-}
-async function copyBattleCode(){
- if(!currentBattle||!currentBattle.join_code)return;
- try{
-  if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(currentBattle.join_code);setText("battleLobbyMessage","✅ Battle code copied.");}
-  else{window.prompt("Copy this Battle Code:",currentBattle.join_code);setText("battleLobbyMessage","Copy the code shown above.");}
- }catch(e){window.prompt("Copy this Battle Code:",currentBattle.join_code);}
-}
-async function startBattle(){
- if(!currentBattle)return;const b=el("startBattleBtn");b.disabled=true;setText("battleLobbyMessage","Starting battle...");
- try{const r=await callBattleRPC("vap_start_quiz_battle",{p_battle_id:currentBattle.battle_id});currentBattle.status=r.status||"active";renderBattleLobby();setText("battleLobbyMessage","✅ Battle is active. Player should refresh status.");}
- catch(e){setText("battleLobbyMessage","⚠️ "+e.message);}
- finally{b.disabled=false;}
-}
-function playBattleQuiz(){
- if(!currentBattle)return;
- if(currentBattle.status!=="active"){setText("battleLobbyMessage","Battle is not active. Refresh status.");return;}
- if(!quizzes[currentBattle.subject]||Number(currentBattle.total_questions)!==quizzes[currentBattle.subject].length){setText("battleLobbyMessage","Subject or question count does not match this version.");return;}
- if(battleScoreSubmitted){setText("battleLobbyMessage","Your score is already submitted.");return;}
- startQuiz(currentBattle.subject,true);
-}
-async function submitCurrentBattleScore(){
- if(!currentBattle||!battleQuizCompleted||battleLastScore===null){setText("battleLobbyMessage","Complete the Battle Quiz first.");return;}
- if(battleScoreSubmitted){setText("battleLobbyMessage","Your score is already submitted.");return;}
- const b=el("submitBattleScoreBtn");b.disabled=true;setText("battleLobbyMessage","Submitting score...");
- try{
-  const r=await callBattleRPC("vap_submit_quiz_battle_score",{p_battle_id:currentBattle.battle_id,p_score:battleLastScore});
-  battleScoreSubmitted=true;renderBattleLobby();setText("battleLobbyMessage","✅ Score submitted: "+r.score);
- }catch(e){console.error(e);setText("battleLobbyMessage","⚠️ Score submission failed: "+e.message);b.disabled=false;}
-}
-async function refreshBattleResults(){
- if(!currentBattle)return;setText("battleLobbyMessage","Refreshing battle status and results...");
- try{
-  const r=await callBattleRPC("vap_get_quiz_battle_results",{p_battle_id:currentBattle.battle_id});
-  const br=r.result||r;
-  if(br.status)currentBattle.status=br.status;
-  renderBattleLobby();
-  const box=el("battleResults");box.innerHTML="";
-  const h=document.createElement("h3");h.textContent="🏆 Battle Results / Scores";box.appendChild(h);
-  const players=Array.isArray(br.players)?br.players:[];
-  if(!players.length){const p=document.createElement("p");p.textContent="No player scores returned yet.";box.appendChild(p);}
-  players.forEach((p,i)=>{
-   const row=document.createElement("div");row.className="battle-result-row";
-   const shortId=p.user_id?String(p.user_id).substring(0,8)+"...":"Player";
-   row.textContent="Player "+(i+1)+" ("+shortId+") — Score: "+(Number(p.score)||0);
-   box.appendChild(row);
-  });
-  if(currentBattle.status==="completed"&&players.length>=2){
-   const values=players.map(p=>Number(p.score)||0),max=Math.max.apply(null,values);
-   const winners=players.filter(p=>(Number(p.score)||0)===max);
-   const winner=document.createElement("p");winner.style.fontWeight="bold";
-   winner.textContent=winners.length>1?"🤝 Battle is a tie!":"🏆 Winner: Player "+(players.indexOf(winners[0])+1);
-   box.appendChild(winner);
-  }
-  setText("battleLobbyMessage","✅ Battle refreshed. Status: "+currentBattle.status);
- }catch(e){console.error(e);setText("battleLobbyMessage","⚠️ Refresh failed: "+e.message);}
-}
-async function finishBattle(){
- if(!currentBattle||!battleIsHost)return;
- if(!confirm("Finish this battle now? Ask both players to submit their scores first."))return;
- const b=el("finishBattleBtn");b.disabled=true;setText("battleLobbyMessage","Finishing battle...");
- try{const r=await callBattleRPC("vap_finish_quiz_battle",{p_battle_id:currentBattle.battle_id});currentBattle.status=r.status||"completed";renderBattleLobby();setText("battleLobbyMessage","🏁 Battle finished.");await refreshBattleResults();}
- catch(e){setText("battleLobbyMessage","⚠️ Finish failed: "+e.message);}
- finally{b.disabled=false;}
-}
-function leaveBattleScreen(){
- clearInterval(timer);currentBattle=null;battleIsHost=false;resetBattleProgress();isBattleGame=false;
- hideElement("battleLobby");hideElement("quizScreen");hideElement("resultScreen");showElement("friendBattleCard");showElement("subjectScreen");
- setText("battleMessage","");setText("battleLobbyMessage","");el("battleResults").innerHTML="";
-}
-
-/* QUIZ ENGINE */
-function startQuiz(selectedSubject,battleMode){
- if(!quizzes[selectedSubject]){alert("Invalid subject.");return;}
- if(battleMode&&battleScoreSubmitted){alert("Your score is already submitted for this battle.");return;}
- clearInterval(timer);subject=selectedSubject;questionIndex=0;score=0;answered=false;quizFinishing=false;isBattleGame=battleMode===true;
- hideElement("subjectScreen");hideElement("resultScreen");hideElement("friendBattleCard");hideElement("battleLobby");showElement("quizScreen");
- setText("saveStatus","");setText("backendStatus","");setText("battleScoreStatus","");showQuestion();
-}
-function showQuestion(){
- clearInterval(timer);answered=false;const q=quizzes[subject][questionIndex],total=quizzes[subject].length;
- setText("subjectBadge",(isBattleGame?"⚔️ Battle: ":"🏆 ")+subject);setText("scoreBadge","Score: "+score);
- setText("questionNumber","Question "+(questionIndex+1)+" of "+total);setText("questionText",q.q);
- el("progress").style.width=((questionIndex+1)/total*100)+"%";el("options").innerHTML="";
- q.o.forEach((option,index)=>{const b=document.createElement("button");b.className="option";b.textContent=option;b.onclick=()=>checkAnswer(index,b);el("options").appendChild(b);});
- const f=el("feedback");f.className="feedback";f.textContent="";el("nextBtn").style.display="none";startTimer();
-}
-function checkAnswer(index,clicked){
- if(answered||quizFinishing)return;answered=true;clearInterval(timer);
- const q=quizzes[subject][questionIndex],buttons=document.querySelectorAll(".option"),selected=q.o[index];
- buttons.forEach(b=>b.disabled=true);const f=el("feedback");
- if(selected===q.a){score++;clicked.classList.add("correct");f.textContent="Correct! 🎉";f.classList.add("correct-box");}
- else{clicked.classList.add("wrong");buttons.forEach(b=>{if(b.textContent===q.a)b.classList.add("correct");});f.textContent="Correct answer: "+q.a;f.classList.add("wrong-box");}
- setText("scoreBadge","Score: "+score);el("nextBtn").style.display="block";
-}
-function startTimer(){
- timeLeft=15;setText("timer","⏱️ "+timeLeft);
- timer=setInterval(()=>{timeLeft--;setText("timer","⏱️ "+timeLeft);if(timeLeft<=0){clearInterval(timer);timeUp();}},1000);
-}
-function timeUp(){
- if(answered||quizFinishing)return;answered=true;const q=quizzes[subject][questionIndex];
- document.querySelectorAll(".option").forEach(b=>{b.disabled=true;if(b.textContent===q.a)b.classList.add("correct");});
- const f=el("feedback");f.textContent="⏰ Time's up! Correct answer: "+q.a;f.classList.add("wrong-box");el("nextBtn").style.display="block";
-}
-function nextQuestion(){if(quizFinishing)return;questionIndex++;if(questionIndex<quizzes[subject].length)showQuestion();else finishQuiz();}
-
-async function sendQuizBackendRequest(selectedSubject,finalScore,total,percentage){
- const {data:{session},error}=await supabaseClient.auth.getSession();
- if(error)throw new Error("Session check failed.");
- if(!session||!session.access_token)throw new Error("Please login first.");
- const response=await fetch(VAP_API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({message:"Quiz completed. Subject: "+selectedSubject+". Score: "+finalScore+"/"+total+". Percentage: "+percentage+"%.",request_type:"quiz"})});
- let result;try{result=await response.json();}catch(e){throw new Error("Backend returned invalid response.");}
- if(!response.ok||!result||result.success!==true)throw new Error(result&&result.error?result.error:"Quiz backend request failed.");
- return result;
-}
-async function finishQuiz(){
- if(quizFinishing)return;quizFinishing=true;clearInterval(timer);
- const total=quizzes[subject].length,percentage=Math.round(score/total*100);
- hideElement("quizScreen");showElement("resultScreen");setText("finalScore",score+" / "+total);setText("finalPercentage",percentage+"%");
- setText("resultMessage",percentage===100?"🏆 Perfect! Amazing work!":percentage>=80?"🌟 Excellent! Keep it up!":percentage>=50?"👍 Good job! Keep practicing!":"💪 Keep practicing. You can improve!");
- setText("backendStatus","⏳ Sending quiz request to backend...");
- if(isBattleGame){battleQuizCompleted=true;battleLastScore=score;setText("battleScoreStatus","Battle quiz complete. Return to lobby and submit your score.");}
- try{
-  const r=await sendQuizBackendRequest(subject,score,total,percentage),u=r.usage;
-  setText("backendStatus",u&&u.success?"✅ Backend request successful. Usage tracked: "+u.used_today:"✅ Backend request successful.");
- }catch(e){console.error(e);setText("backendStatus","⚠️ Backend request: "+e.message);}
- await saveQuizHistory(subject,score,total,percentage);
-}
-async function saveQuizHistory(selectedSubject,finalScore,total,percentage){
- if(!supabaseClient){setText("saveStatus","⚠️ Supabase is unavailable.");return;}
- try{
-  const {data,error}=await supabaseClient.auth.getUser();if(error||!data.user){setText("saveStatus","🔐 Login required to save History.");return;}
-  const {error:insertError}=await supabaseClient.from("quiz_history").insert({user_id:data.user.id,subject:selectedSubject,score:finalScore,total_questions:total,percentage:percentage});
-  if(insertError){console.error(insertError);setText("saveStatus","⚠️ Quiz completed, but History save failed.");}
-  else setText("saveStatus","✅ Quiz result saved to History.");
- }catch(e){console.error(e);setText("saveStatus","⚠️ Quiz completed, but History save failed.");}
-}
-function playAgain(){
- clearInterval(timer);quizFinishing=false;answered=false;hideElement("resultScreen");
- if(isBattleGame&&currentBattle){
-  showElement("battleLobby");renderBattleLobby();
-  if(battleQuizCompleted&&!battleScoreSubmitted)setText("battleLobbyMessage","✅ Quiz complete! Tap Submit My Score.");
-  else if(battleScoreSubmitted)setText("battleLobbyMessage","✅ Your score has already been submitted.");
-  return;
- }
- isBattleGame=false;showElement("subjectScreen");showElement("friendBattleCard");
- setText("saveStatus","");setText("backendStatus","");setText("battleScoreStatus","");
-}
+/* Solo practice uses the existing local sample questions and saves history to Supabase. */
+function startSoloQuiz(s){if(!soloQuizzes[s])return;mode="solo";soloSubject=s;soloIndex=0;soloScore=0;soloFinishing=false;hide("subjectScreen");hide("friendBattleCard");hide("battleLobby");hide("resultScreen");show("quizScreen");showSoloQuestion();}
+function showSoloQuestion(){clearInterval(soloTimer);soloAnswered=false;const q=soloQuizzes[soloSubject][soloIndex],total=soloQuizzes[soloSubject].length;say("subjectBadge","Solo • "+soloSubject);say("scoreBadge","Score: "+soloScore);say("questionNumber","Question "+(soloIndex+1)+" of "+total);say("questionText",q.q);$("progress").style.width=((soloIndex+1)/total*100)+"%";$("options").innerHTML="";q.o.forEach((v,i)=>{const b=document.createElement("button");b.className="option";b.textContent=v;b.onclick=()=>checkSoloAnswer(i,b);$("options").appendChild(b);});$("feedback").className="feedback";say("feedback","");hide("nextBtn");$("nextBtn").textContent="Next question →";startSoloTimer();}
+function startSoloTimer(){soloTime=15;say("timer","⏱ "+soloTime);soloTimer=setInterval(()=>{soloTime--;say("timer","⏱ "+soloTime);if(soloTime<=0){clearInterval(soloTimer);soloTimeUp();}},1000);}
+function checkSoloAnswer(i,b){if(soloAnswered)return;soloAnswered=true;clearInterval(soloTimer);const q=soloQuizzes[soloSubject][soloIndex];document.querySelectorAll("#options .option").forEach(x=>x.disabled=true);if(q.o[i]===q.a){soloScore++;b.classList.add("correct");$("feedback").className="feedback good";say("feedback","Correct! 🎉");}else{b.classList.add("wrong");document.querySelectorAll("#options .option").forEach(x=>{if(x.textContent===q.a)x.classList.add("correct");});$("feedback").className="feedback bad";say("feedback","Correct answer: "+q.a);}say("scoreBadge","Score: "+soloScore);show("nextBtn");}
+function soloTimeUp(){if(soloAnswered)return;soloAnswered=true;const q=soloQuizzes[soloSubject][soloIndex];document.querySelectorAll("#options .option").forEach(b=>{b.disabled=true;if(b.textContent===q.a)b.classList.add("correct");});$("feedback").className="feedback bad";say("feedback","Time is up. Correct answer: "+q.a);show("nextBtn");}
+async function finishSoloQuiz(){if(soloFinishing)return;soloFinishing=true;clearInterval(soloTimer);const total=soloQuizzes[soloSubject].length,pct=Math.round(soloScore/total*100);hide("quizScreen");show("resultScreen");$("resultTitle").textContent="🎉 Solo quiz completed";say("finalScore",soloScore+" / "+total);say("finalPercentage",pct+"%");say("resultMessage",pct===100?"Perfect score! Amazing work.":pct>=80?"Excellent work—keep going!":pct>=50?"Good effort. Keep practising!":"Every attempt helps you improve.");say("saveStatus","Saving result to History…");say("backendStatus","");try{await requireUser();const {error}=await supabaseClient.from("quiz_history").insert({user_id:currentUser.id,subject:soloSubject,score:soloScore,total_questions:total,percentage:pct});if(error)throw error;say("saveStatus","✓ Result saved to your Quiz History.");}catch(e){console.error(e);say("saveStatus","History could not be saved: "+e.message);}try{const {data:{session},error}=await supabaseClient.auth.getSession();if(error||!session)throw Error("Please log in to use the AI backend.");const response=await fetch(VAP_API_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"Authorization":"Bearer "+session.access_token},body:JSON.stringify({message:"Quiz completed. Subject: "+soloSubject+". Score: "+soloScore+"/"+total+". Percentage: "+pct+"%.",request_type:"quiz"})});const data=await response.json();if(!response.ok||!data.success)throw Error(data.error||"Backend request failed.");say("backendStatus","✓ Backend request successful.");}catch(e){say("backendStatus","Backend note: "+e.message);}}
+function playAgain(){clearInterval(soloTimer);hide("resultScreen");if(mode==="battle"){show("battleLobby");renderLobby();return;}soloFinishing=false;show("friendBattleCard");show("subjectScreen");}
 </script>
 </body>
 </html>
