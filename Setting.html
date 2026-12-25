@@ -1,722 +1,674 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Vision-AI-Pro • Settings</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vision-AI-Pro | Settings</title>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="phase5.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="phase5.js"></script>
 
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f4f7ff;
-      color: #222;
-      transition: background .3s, color .3s;
-    }
-
-    .header {
-      background: linear-gradient(135deg, #185cff, #6b45e8);
-      color: white;
-      text-align: center;
-      padding: 28px 15px;
-    }
-
-    .header h1 { margin: 0; font-size: 28px; }
-    .header p { margin: 8px 0 0; opacity: .9; }
-
-    .container {
-      max-width: 700px;
-      margin: 25px auto;
-      padding: 0 15px;
-    }
-
-    .card {
-      background: white;
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 16px;
-      box-shadow: 0 5px 18px rgba(0,0,0,.08);
-    }
-
-    .card h2 { margin-top: 0; font-size: 19px; }
-
-    .option {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 5px;
-      border-bottom: 1px solid #eee;
-      gap: 15px;
-    }
-
-    .option:last-child { border-bottom: none; }
-    .option-title { font-weight: bold; }
-
-    .option-text {
-      font-size: 13px;
-      color: #777;
-      margin-top: 4px;
-    }
-
-    select, input, textarea {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 8px;
-      border: 1px solid #ccc;
-      background: white;
-      color: #222;
-      font: inherit;
-    }
-
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 15px;
-      cursor: pointer;
-      font-size: 14px;
-    }
-
-    button:disabled { opacity: .6; cursor: not-allowed; }
-
-    .toggle {
-      width: 52px;
-      height: 28px;
-      flex-shrink: 0;
-      border-radius: 20px;
-      background: #bbb;
-      position: relative;
-      padding: 0;
-    }
-
-    .toggle span {
-      position: absolute;
-      width: 22px;
-      height: 22px;
-      background: white;
-      border-radius: 50%;
-      left: 3px;
-      top: 3px;
-      transition: .2s;
-    }
-
-    .toggle.active { background: #286cff; }
-    .toggle.active span { left: 27px; }
-
-    .action { background: #286cff; color: white; }
-    .danger { background: #e74c3c; color: white; }
-
-    .back {
-      background: #eee;
-      color: #222;
-      width: 100%;
-      margin-top: 5px;
-    }
-
-    .about { line-height: 1.6; color: #555; }
-
-    .creator {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 10px;
-      background: #f1f5ff;
-      color: #286cff;
-      font-weight: bold;
-    }
-
-    .footer {
-      text-align: center;
-      color: #777;
-      padding: 10px 15px 25px;
-      font-size: 13px;
-    }
-
-    .status-dot {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      margin-right: 6px;
-      background: #777;
-    }
-
-    .status-dot.online { background: #16a34a; }
-    .status-dot.offline { background: #e74c3c; }
-
-    .feedback-panel {
-      display: none;
-      margin-top: 15px;
-      padding: 15px;
-      background: #f5f7ff;
-      border: 1px solid #dce5ff;
-      border-radius: 12px;
-    }
-
-    .feedback-panel.open { display: block; }
-
-    .feedback-panel label {
-      display: block;
-      margin: 12px 0 6px;
-      font-size: 14px;
-      font-weight: bold;
-    }
-
-    .feedback-panel button { margin-top: 12px; }
-
-    .message {
-      font-size: 14px;
-      line-height: 1.5;
-      margin-top: 12px;
-      overflow-wrap: anywhere;
-    }
-
-    .message.error { color: #c62828; }
-    .message.success { color: #16803c; }
-
-    .suggestion-item {
-      padding: 12px 0;
-      border-bottom: 1px solid #ddd;
-      overflow-wrap: anywhere;
-    }
-
-    .suggestion-item:last-child { border-bottom: none; }
-
-    .suggestion-status {
-      display: inline-block;
-      margin-top: 7px;
-      padding: 4px 8px;
-      border-radius: 20px;
-      background: #e8edff;
-      color: #2456c5;
-      font-size: 12px;
-    }
-
-    .small-text { font-size: 12px; color: #777; }
-
-    body.dark { background: #121212; color: #eee; }
-    body.dark .card {
-      background: #1e1e1e;
-      box-shadow: 0 5px 18px rgba(0,0,0,.3);
-    }
-    body.dark .option,
-    body.dark .suggestion-item { border-color: #444; }
-    body.dark .option-text,
-    body.dark .small-text { color: #aaa; }
-    body.dark select,
-    body.dark input,
-    body.dark textarea {
-      background: #292929;
-      color: white;
-      border-color: #555;
-    }
-    body.dark .back { background: #333; color: white; }
-    body.dark .about { color: #ccc; }
-    body.dark .creator { background: #292929; color: #6fa0ff; }
-    body.dark .feedback-panel {
-      background: #242424;
-      border-color: #444;
-    }
-    body.dark .suggestion-status {
-      background: #293653;
-      color: #b9ccff;
-    }
-
-    @media (max-width: 480px) {
-      .option { gap: 10px; }
-      .option button { flex-shrink: 0; }
-      .card { padding: 16px; }
-    }
-  </style>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Arial,sans-serif;
+  background:#f4f7ff;color:#222;
+  transition:.25s
+}
+.header{
+  background:linear-gradient(135deg,#185cff,#7042d8);
+  color:white;text-align:center;padding:30px 15px;
+}
+.header h1{margin:0;font-size:28px}
+.header p{margin:8px 0 0;opacity:.9}
+.container{max-width:720px;margin:22px auto;padding:0 14px 30px}
+.card{
+  background:white;border-radius:17px;padding:19px;
+  margin-bottom:16px;box-shadow:0 5px 18px #00000012
+}
+.card h2{font-size:19px;margin:0 0 15px}
+.option{
+  display:flex;justify-content:space-between;
+  align-items:center;gap:13px;padding:14px 3px;
+  border-bottom:1px solid #eee
+}
+.option:last-child{border-bottom:0}
+.option-title{font-weight:bold}
+.option-text{font-size:13px;color:#777;margin-top:5px;line-height:1.45}
+button,select,input,textarea{font:inherit}
+button{
+  border:0;border-radius:10px;padding:11px 15px;
+  cursor:pointer;font-size:14px
+}
+button:disabled{opacity:.6;cursor:not-allowed}
+.action{background:#286cff;color:white}
+.danger{background:#e74c3c;color:white}
+.back{background:#e9edfa;color:#222;width:100%}
+.toggle{
+  width:52px;height:28px;flex-shrink:0;
+  border-radius:20px;background:#bbb;position:relative;padding:0
+}
+.toggle span{
+  position:absolute;width:22px;height:22px;
+  background:white;border-radius:50%;left:3px;top:3px;
+  transition:.2s
+}
+.toggle.active{background:#286cff}
+.toggle.active span{left:27px}
+select,input,textarea{
+  padding:11px;border:1px solid #ccc;border-radius:9px;
+  background:white;color:#222
+}
+.language-select{width:48%;max-width:260px}
+.status-dot{
+  display:inline-block;width:9px;height:9px;
+  border-radius:50%;margin-right:6px;background:#888
+}
+.status-dot.online{background:#16a34a}
+.status-dot.offline{background:#e74c3c}
+.premium-card{
+  border:2px solid #d6ad48;
+  background:linear-gradient(135deg,#fffdf5,#fff8e5)
+}
+.premium-card .action{background:#bd922e;color:#fff}
+.feedback-panel{
+  display:none;margin-top:14px;padding:15px;
+  background:#f5f7ff;border:1px solid #dce5ff;border-radius:12px
+}
+.feedback-panel.open{display:block}
+.feedback-panel label{
+  display:block;font-weight:bold;font-size:14px;margin:12px 0 6px
+}
+.feedback-panel input,.feedback-panel select,.feedback-panel textarea{width:100%}
+.message{font-size:14px;line-height:1.5;margin-top:12px;overflow-wrap:anywhere}
+.message.error{color:#c62828}
+.message.success{color:#16803c}
+.suggestion-item{padding:12px 0;border-bottom:1px solid #ddd}
+.suggestion-status{
+  display:inline-block;margin-top:7px;padding:4px 9px;
+  border-radius:20px;background:#e8edff;color:#2456c5;font-size:12px
+}
+.small-text{font-size:12px;color:#777}
+.about{line-height:1.6;color:#555}
+.creator{
+  margin-top:12px;padding:12px;border-radius:10px;
+  background:#f1f5ff;color:#286cff;font-weight:bold
+}
+.footer{text-align:center;color:#777;padding:12px 15px 25px;font-size:13px}
+.notice{
+  background:#fff7df;border:1px solid #f0dfa5;
+  padding:12px;border-radius:10px;font-size:13px;
+  line-height:1.5;color:#725400;margin-top:12px
+}
+body.dark{background:#121212;color:#eee}
+body.dark .card{background:#1e1e1e;box-shadow:0 5px 18px #0005}
+body.dark .option,body.dark .suggestion-item{border-color:#444}
+body.dark .option-text,body.dark .small-text{color:#aaa}
+body.dark select,body.dark input,body.dark textarea{
+  background:#292929;color:white;border-color:#555
+}
+body.dark .back{background:#333;color:white}
+body.dark .about{color:#ccc}
+body.dark .creator{background:#292929;color:#8bb0ff}
+body.dark .feedback-panel{background:#242424;border-color:#444}
+body.dark .suggestion-status{background:#293653;color:#b9ccff}
+body.dark .premium-card{background:#302a1c;border-color:#9e7c31}
+body.dark .notice{background:#352e1b;color:#f4dda0;border-color:#67552a}
+@media(max-width:480px){
+  .container{margin-top:15px}
+  .card{padding:16px}
+  .option{gap:9px}
+  .option button{flex-shrink:0}
+  .language-select{max-width:48%}
+}
+</style>
 </head>
 
 <body>
-  <div class="header">
-    <h1>⚙️ Settings</h1>
-    <p>Customize your Vision-AI-Pro experience</p>
-  </div>
 
-  <main class="container">
-    <section class="card">
-      <h2>🌙 Appearance</h2>
-      <div class="option">
-        <div>
-          <div class="option-title">Dark Mode</div>
-          <div class="option-text">Switch between light and dark mode</div>
-        </div>
-        <button class="toggle" id="darkToggle" aria-label="Toggle dark mode"
-          aria-pressed="false" onclick="toggleDarkMode()"><span></span></button>
+<header class="header">
+  <h1>⚙️ Settings</h1>
+  <p>Customize your Vision-AI-Pro experience</p>
+</header>
+
+<main class="container">
+
+  <section class="card">
+    <h2>🌙 Appearance</h2>
+    <div class="option">
+      <div>
+        <div class="option-title">Dark Mode</div>
+        <div class="option-text">Switch between light and dark mode</div>
       </div>
-    </section>
+      <button class="toggle" id="darkToggle"
+        aria-label="Toggle dark mode" aria-pressed="false"
+        onclick="toggleDarkMode()"><span></span></button>
+    </div>
+  </section>
 
-    <section class="card">
-      <h2>🌐 Answer Language</h2>
-      <div class="option">
-        <div>
-          <div class="option-title">Preferred Language</div>
-          <div class="option-text">Choose the language for AI answers</div>
+  <section class="card">
+    <h2>🌐 AI Answer Language</h2>
+    <div class="option">
+      <div>
+        <div class="option-title">Preferred Language</div>
+        <div class="option-text">Choose the language for AI answers</div>
+      </div>
+      <select id="languageSelect" class="language-select"
+        onchange="saveLanguage()"></select>
+    </div>
+    <div class="notice">
+      🌍 Vision-AI-Pro is being prepared for 100+ languages.
+      Actual AI response support will also be configured in the AI backend.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🔔 Notifications</h2>
+    <div class="option">
+      <div>
+        <div class="option-title">Notifications Preference</div>
+        <div class="option-text">Enable or disable your notification preference</div>
+      </div>
+      <button class="toggle" id="notificationToggle"
+        aria-label="Toggle notifications" aria-pressed="true"
+        onclick="toggleNotifications()"><span></span></button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>👤 Account</h2>
+    <div class="option">
+      <div>
+        <div class="option-title">Profile / Account</div>
+        <div class="option-text">Manage your account</div>
+      </div>
+      <button class="action" onclick="openAccount()">Open</button>
+    </div>
+    <div class="option">
+      <div>
+        <div class="option-title">Login Status</div>
+        <div class="option-text" id="loginStatus">Checking...</div>
+      </div>
+    </div>
+    <div class="option">
+      <div>
+        <div class="option-title">Logout</div>
+        <div class="option-text">Sign out from your account</div>
+      </div>
+      <button class="danger" onclick="logoutUser()">Logout</button>
+    </div>
+  </section>
+
+  <section class="card premium-card">
+    <h2>👑 Premium Plan</h2>
+    <div class="option">
+      <div>
+        <div class="option-title">Free & Premium Plans</div>
+        <div class="option-text">
+          View your current plan, usage limits and Premium features.
         </div>
-        <select id="languageSelect" onchange="saveLanguage()"
-          style="width:auto;max-width:48%">
-          <option value="English">English</option>
-          <option value="Hindi">Hindi</option>
-          <option value="Hinglish">Hinglish</option>
+      </div>
+      <button class="action" onclick="openPremium()">View Plans</button>
+    </div>
+    <div class="notice">
+      Premium prices, payment options and final feature limits will be
+      configured after the Phase 7 plan decisions.
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🔒 Privacy & Security</h2>
+    <div class="option">
+      <div>
+        <div class="option-title">Privacy Information</div>
+        <div class="option-text">Learn how your account data is handled</div>
+      </div>
+      <button class="action" onclick="showPrivacy()">View</button>
+    </div>
+    <div class="option">
+      <div>
+        <div class="option-title">Account Controls</div>
+        <div class="option-text">Manage account-related options</div>
+      </div>
+      <button class="action" onclick="openAccount()">Manage</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>📚 History</h2>
+    <div class="option">
+      <div>
+        <div class="option-title">Central History</div>
+        <div class="option-text">
+          View your Chat, Photo Solver, Image and Quiz history
+        </div>
+      </div>
+      <button class="action" onclick="openHistory()">Open</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>ℹ️ About Vision-AI-Pro</h2>
+    <div class="option">
+      <div>
+        <div class="option-title">App Version</div>
+        <div class="option-text">Version 1.0.0</div>
+      </div>
+    </div>
+    <div class="option">
+      <div>
+        <div class="option-title">About the App</div>
+        <div class="about">
+          Vision-AI-Pro is an AI-powered learning app with AI Chat,
+          Photo Solver, Quiz Battle and other learning tools.
+          <div class="creator">🚀 Created by Pushkal Tiwari</div>
+        </div>
+      </div>
+    </div>
+    <div class="option">
+      <div>
+        <div class="option-title">Help & Feedback</div>
+        <div class="option-text">Suggest a feature or report a bug</div>
+      </div>
+      <button class="action" onclick="showFeedback()">Open</button>
+    </div>
+
+    <div class="feedback-panel" id="feedbackPanel">
+      <h3>💡 Suggest a Feature</h3>
+      <p class="option-text">Share your idea or report a problem.</p>
+
+      <form id="suggestionForm">
+        <label for="suggestionCategory">Suggestion type</label>
+        <select id="suggestionCategory" required>
+          <option value="feature">Suggest a feature</option>
+          <option value="bug">Report a bug</option>
+          <option value="improvement">Suggest an improvement</option>
         </select>
-      </div>
-    </section>
 
-    <section class="card">
-      <h2>🔔 Notifications</h2>
-      <div class="option">
-        <div>
-          <div class="option-title">Notifications</div>
-          <div class="option-text">Enable or disable notifications preference</div>
-        </div>
-        <button class="toggle" id="notificationToggle"
-          aria-label="Toggle notifications preference" aria-pressed="true"
-          onclick="toggleNotifications()"><span></span></button>
-      </div>
-    </section>
+        <label for="suggestionTitle">Title</label>
+        <input id="suggestionTitle" type="text"
+          minlength="3" maxlength="120" required
+          placeholder="Example: Add voice answers">
 
-    <section class="card">
-      <h2>👤 Account</h2>
-      <div class="option">
-        <div>
-          <div class="option-title">Profile / Account</div>
-          <div class="option-text">Manage your Vision-AI-Pro account</div>
-        </div>
-        <button class="action" onclick="openLogin()">Open</button>
-      </div>
-      <div class="option">
-        <div>
-          <div class="option-title">Login Status</div>
-          <div class="option-text" id="loginStatus">
-            <span class="status-dot"></span>Checking...
-          </div>
-        </div>
-      </div>
-      <div class="option">
-        <div>
-          <div class="option-title">Logout</div>
-          <div class="option-text">Sign out from your account</div>
-        </div>
-        <button class="danger" onclick="logoutUser()">Logout</button>
-      </div>
-    </section>
+        <label for="suggestionDescription">Description</label>
+        <textarea id="suggestionDescription" rows="5"
+          minlength="10" maxlength="3000" required
+          placeholder="Explain your idea or problem..."></textarea>
 
-    <section class="card">
-      <h2>🔒 Privacy & Security</h2>
-      <div class="option">
-        <div>
-          <div class="option-title">Privacy Information</div>
-          <div class="option-text">Learn how your account data is handled</div>
-        </div>
-        <button class="action" onclick="showPrivacy()">View</button>
-      </div>
-      <div class="option">
-        <div>
-          <div class="option-title">Account Controls</div>
-          <div class="option-text">Manage account-related options</div>
-        </div>
-        <button class="action" onclick="openLogin()">Manage</button>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>📚 History</h2>
-      <div class="option">
-        <div>
-          <div class="option-title">Central History</div>
-          <div class="option-text">
-            View your Chat, Photo Solver, Image and Quiz history
-          </div>
-        </div>
-        <button class="action" onclick="openHistory()">Open</button>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>ℹ️ About Vision-AI-Pro</h2>
-      <div class="option">
-        <div>
-          <div class="option-title">App Version</div>
-          <div class="option-text">Version 1.0.0</div>
-        </div>
-      </div>
-      <div class="option">
-        <div>
-          <div class="option-title">About the App</div>
-          <div class="about">
-            Vision-AI-Pro is an AI-powered study app designed to help students
-            with AI Chat, Photo Solver, Quiz Battle and other learning tools.
-            <div class="creator">🚀 Created by Pushkal Tiwari</div>
-          </div>
-        </div>
-      </div>
-      <div class="option">
-        <div>
-          <div class="option-title">Help & Feedback</div>
-          <div class="option-text">
-            Suggest a feature, report a bug or share an improvement
-          </div>
-        </div>
-        <button class="action" onclick="showFeedback()">Open</button>
-      </div>
-
-      <div class="feedback-panel" id="feedbackPanel">
-        <h3 style="margin-top:0">💡 Suggest a Feature</h3>
-        <p class="option-text">
-          Help us improve Vision-AI-Pro. Share a feature idea,
-          bug report or improvement suggestion.
-        </p>
-
-        <form id="suggestionForm">
-          <label for="suggestionCategory">Suggestion type</label>
-          <select id="suggestionCategory" required>
-            <option value="feature">Suggest a feature</option>
-            <option value="bug">Report a bug</option>
-            <option value="improvement">Suggest an improvement</option>
-          </select>
-
-          <label for="suggestionTitle">Title</label>
-          <input id="suggestionTitle" type="text" minlength="3" maxlength="120"
-            required placeholder="Example: Add voice answers">
-
-          <label for="suggestionDescription">Detailed description</label>
-          <textarea id="suggestionDescription" rows="5" minlength="10"
-            maxlength="3000" required
-            placeholder="Explain your idea or describe the problem..."></textarea>
-
-          <button class="action" id="submitSuggestion" type="submit">
-            Submit Suggestion
-          </button>
-          <button type="button" onclick="closeFeedback()">Close</button>
-
-          <div id="suggestionMessage" class="message" role="status"
-            aria-live="polite"></div>
-        </form>
-
-        <hr style="border:0;border-top:1px solid #ddd;margin:20px 0">
-
-        <h3>📋 My Suggestions</h3>
-        <p class="small-text">
-          Your own submitted suggestions and their current status.
-        </p>
-        <button class="action" type="button" onclick="loadMySuggestions()">
-          Refresh My Suggestions
+        <button class="action" id="submitSuggestion" type="submit">
+          Submit Suggestion
         </button>
-        <div id="mySuggestions" class="message" aria-live="polite"></div>
-      </div>
-    </section>
+        <button type="button" onclick="closeFeedback()">Close</button>
+        <div id="suggestionMessage" class="message" role="status"></div>
+      </form>
 
-    <button class="back" onclick="goHome()">🏠 Back to Home</button>
-  </main>
+      <hr>
+      <h3>📋 My Suggestions</h3>
+      <button class="action" type="button" onclick="loadMySuggestions()">
+        Refresh My Suggestions
+      </button>
+      <div id="mySuggestions" class="message"></div>
+    </div>
+  </section>
 
-  <div class="footer">Vision-AI-Pro ❤️</div>
+  <button class="back" onclick="goHome()">🏠 Back to Home</button>
 
-  <script>
-    // Use the shared Supabase client created in phase5.js.
-    const supabaseClient = window.VAP_SB;
-    let currentUserId = null;
+</main>
 
-    function loadDarkMode() {
-      const enabled = localStorage.getItem("vap_dark_mode") === "true";
-      document.body.classList.toggle("dark", enabled);
-      document.getElementById("darkToggle").classList.toggle("active", enabled);
-      document.getElementById("darkToggle").setAttribute("aria-pressed", String(enabled));
+<footer class="footer">Vision-AI-Pro ❤️</footer>
+
+<script>
+"use strict";
+
+const supabaseClient = window.VAP_SB || null;
+let currentUserId = null;
+
+/* LANGUAGE LIST */
+const VAP_LANGUAGES = [
+["English","en"],["Hindi","hi"],["Hinglish","hi-Latn"],
+["Telugu","te"],["Tamil","ta"],["Bengali","bn"],
+["Marathi","mr"],["Gujarati","gu"],["Punjabi","pa"],
+["Kannada","kn"],["Malayalam","ml"],["Urdu","ur"],
+["Odia","or"],["Assamese","as"],["Sanskrit","sa"],
+["Spanish","es"],["French","fr"],["German","de"],
+["Italian","it"],["Portuguese","pt"],["Arabic","ar"],
+["Chinese (Simplified)","zh-CN"],["Chinese (Traditional)","zh-TW"],
+["Japanese","ja"],["Korean","ko"],["Russian","ru"],
+["Turkish","tr"],["Indonesian","id"],["Thai","th"],
+["Vietnamese","vi"],["Dutch","nl"],["Greek","el"],
+["Hebrew","he"],["Persian","fa"],["Polish","pl"],
+["Ukrainian","uk"],["Romanian","ro"],["Swedish","sv"],
+["Norwegian","no"],["Danish","da"],["Finnish","fi"],
+["Czech","cs"],["Slovak","sk"],["Hungarian","hu"],
+["Bulgarian","bg"],["Croatian","hr"],["Serbian","sr"],
+["Slovenian","sl"],["Albanian","sq"],["Lithuanian","lt"],
+["Latvian","lv"],["Estonian","et"],["Irish","ga"],
+["Welsh","cy"],["Icelandic","is"],["Maltese","mt"],
+["Basque","eu"],["Catalan","ca"],["Galician","gl"],
+["Swahili","sw"],["Amharic","am"],["Somali","so"],
+["Yoruba","yo"],["Igbo","ig"],["Hausa","ha"],
+["Zulu","zu"],["Xhosa","xh"],["Afrikaans","af"],
+["Burmese","my"],["Khmer","km"],["Lao","lo"],
+["Nepali","ne"],["Sinhala","si"],["Pashto","ps"],
+["Kurdish","ku"],["Uzbek","uz"],["Kazakh","kk"],
+["Azerbaijani","az"],["Armenian","hy"],["Georgian","ka"],
+["Mongolian","mn"],["Tibetan","bo"],["Kyrgyz","ky"],
+["Tajik","tg"],["Turkmen","tk"],["Maithili","mai"],
+["Dogri","doi"],["Kashmiri","ks"],["Konkani","kok"],
+["Manipuri","mni"],["Bodo","brx"],["Santali","sat"],
+["Sindhi","sd"],["Tatar","tt"],["Uyghur","ug"],
+["Javanese","jv"],["Sundanese","su"],["Filipino","fil"],
+["Malay","ms"],["Haitian Creole","ht"],["Latin","la"],
+["Luxembourgish","lb"],["Macedonian","mk"],["Bosnian","bs"],
+["Belarusian","be"],["Breton","br"],["Faroese","fo"],
+["Yiddish","yi"],["Hmong","hmn"],["Tigrinya","ti"]
+];
+
+function populateLanguages(){
+  const select=document.getElementById("languageSelect");
+  select.replaceChildren();
+
+  VAP_LANGUAGES.forEach(function(item){
+    const option=document.createElement("option");
+    option.value=item[1];
+    option.textContent=item[0];
+    select.appendChild(option);
+  });
+}
+
+function loadLanguage(){
+  populateLanguages();
+  const saved=localStorage.getItem("vap_language_code") || "en";
+  const select=document.getElementById("languageSelect");
+  select.value=VAP_LANGUAGES.some(item=>item[1]===saved)?saved:"en";
+}
+
+function saveLanguage(){
+  const select=document.getElementById("languageSelect");
+  const selected=VAP_LANGUAGES.find(item=>item[1]===select.value);
+  if(!selected)return;
+
+  localStorage.setItem("vap_language",selected[0]);
+  localStorage.setItem("vap_language_code",selected[1]);
+  alert("Preferred language saved: "+selected[0]);
+}
+
+/* DARK MODE */
+function loadDarkMode(){
+  const enabled=localStorage.getItem("vap_dark_mode")==="true";
+  document.body.classList.toggle("dark",enabled);
+  const button=document.getElementById("darkToggle");
+  button.classList.toggle("active",enabled);
+  button.setAttribute("aria-pressed",String(enabled));
+}
+
+function toggleDarkMode(){
+  const enabled=document.body.classList.toggle("dark");
+  localStorage.setItem("vap_dark_mode",String(enabled));
+  const button=document.getElementById("darkToggle");
+  button.classList.toggle("active",enabled);
+  button.setAttribute("aria-pressed",String(enabled));
+}
+
+/* NOTIFICATIONS PREFERENCE */
+function loadNotifications(){
+  const enabled=localStorage.getItem("vap_notifications")!=="false";
+  const button=document.getElementById("notificationToggle");
+  button.classList.toggle("active",enabled);
+  button.setAttribute("aria-pressed",String(enabled));
+}
+
+function toggleNotifications(){
+  const oldValue=localStorage.getItem("vap_notifications")!=="false";
+  const enabled=!oldValue;
+  localStorage.setItem("vap_notifications",String(enabled));
+  const button=document.getElementById("notificationToggle");
+  button.classList.toggle("active",enabled);
+  button.setAttribute("aria-pressed",String(enabled));
+}
+
+/* NAVIGATION */
+function openPremium(){
+  window.location.href="Premium.html";
+}
+
+function openAccount(){
+  window.location.href="Account.html";
+}
+
+function openHistory(){
+  window.location.href="History.html";
+}
+
+function goHome(){
+  window.location.href="index.html";
+}
+
+/* LOGIN STATUS */
+async function checkLoginStatus(){
+  const status=document.getElementById("loginStatus");
+
+  if(!supabaseClient){
+    status.innerHTML='<span class="status-dot offline"></span>Login system not connected';
+    return;
+  }
+
+  try{
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error)throw error;
+
+    const session=data.session;
+    if(!session || !session.user){
+      currentUserId=null;
+      status.innerHTML='<span class="status-dot offline"></span>Not logged in';
+      return;
     }
 
-    function toggleDarkMode() {
-      const enabled = document.body.classList.toggle("dark");
-      localStorage.setItem("vap_dark_mode", String(enabled));
-      document.getElementById("darkToggle").classList.toggle("active", enabled);
-      document.getElementById("darkToggle").setAttribute("aria-pressed", String(enabled));
+    currentUserId=session.user.id;
+    status.innerHTML='<span class="status-dot online"></span>Logged in ✅';
+  }catch(error){
+    console.error("Login status error:",error);
+    status.innerHTML='<span class="status-dot offline"></span>Unable to check login';
+  }
+}
+
+function listenForAuthChanges(){
+  if(!supabaseClient)return;
+
+  supabaseClient.auth.onAuthStateChange(function(event,session){
+    const status=document.getElementById("loginStatus");
+
+    if(session && session.user){
+      currentUserId=session.user.id;
+      status.innerHTML='<span class="status-dot online"></span>Logged in ✅';
+    }else{
+      currentUserId=null;
+      status.innerHTML='<span class="status-dot offline"></span>Not logged in';
+    }
+  });
+}
+
+async function logoutUser(){
+  if(!supabaseClient){
+    alert("Login system is not connected.");
+    return;
+  }
+
+  try{
+    const {error}=await supabaseClient.auth.signOut();
+    if(error)throw error;
+    currentUserId=null;
+    window.location.href="Login.html";
+  }catch(error){
+    console.error("Logout error:",error);
+    alert("Logout failed. Please try again.");
+  }
+}
+
+/* PRIVACY */
+function showPrivacy(){
+  alert(
+    "Vision-AI-Pro uses account information to provide its services. "+
+    "Your private account data should only be accessed by you. "+
+    "Never share your password or login credentials."
+  );
+}
+
+/* FEEDBACK */
+function showFeedback(){
+  const panel=document.getElementById("feedbackPanel");
+  panel.classList.add("open");
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+  loadMySuggestions();
+}
+
+function closeFeedback(){
+  document.getElementById("feedbackPanel").classList.remove("open");
+}
+
+function showSuggestionMessage(message,type){
+  const element=document.getElementById("suggestionMessage");
+  element.textContent=message;
+  element.className="message "+(type||"");
+}
+
+async function submitSuggestion(event){
+  event.preventDefault();
+
+  const button=document.getElementById("submitSuggestion");
+  const category=document.getElementById("suggestionCategory").value;
+  const title=document.getElementById("suggestionTitle").value.trim();
+  const description=document.getElementById("suggestionDescription").value.trim();
+
+  if(!supabaseClient){
+    showSuggestionMessage("Database connection is unavailable.","error");
+    return;
+  }
+
+  if(title.length<3 || description.length<10){
+    showSuggestionMessage("Please enter a valid title and description.","error");
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent="Submitting...";
+
+  try{
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error)throw error;
+
+    const session=data.session;
+    if(!session || !session.user){
+      showSuggestionMessage("Please log in before submitting a suggestion.","error");
+      return;
     }
 
-    function loadLanguage() {
-      const language = localStorage.getItem("vap_language") || "English";
-      document.getElementById("languageSelect").value = language;
-    }
+    currentUserId=session.user.id;
 
-    function saveLanguage() {
-      const language = document.getElementById("languageSelect").value;
-      localStorage.setItem("vap_language", language);
-      alert("Language preference saved: " + language);
-    }
-
-    function loadNotifications() {
-      const enabled = localStorage.getItem("vap_notifications") !== "false";
-      document.getElementById("notificationToggle").classList.toggle("active", enabled);
-      document.getElementById("notificationToggle").setAttribute("aria-pressed", String(enabled));
-    }
-
-    function toggleNotifications() {
-      const enabled = localStorage.getItem("vap_notifications") !== "false";
-      const newValue = !enabled;
-      localStorage.setItem("vap_notifications", String(newValue));
-      document.getElementById("notificationToggle").classList.toggle("active", newValue);
-      document.getElementById("notificationToggle").setAttribute("aria-pressed", String(newValue));
-    }
-
-    async function checkLoginStatus() {
-      const status = document.getElementById("loginStatus");
-
-      if (!supabaseClient) {
-        currentUserId = null;
-        status.innerHTML = '<span class="status-dot offline"></span>Login system not connected';
-        return;
-      }
-
-      try {
-        const { data, error } = await supabaseClient.auth.getSession();
-
-        if (error) throw error;
-
-        const session = data.session;
-
-        if (!session || !session.user) {
-          currentUserId = null;
-          status.innerHTML = '<span class="status-dot offline"></span>Not logged in';
-          return;
-        }
-
-        currentUserId = session.user.id;
-        status.innerHTML = '<span class="status-dot online"></span>Logged in ✅';
-      } catch (error) {
-        console.error("Session check error:", error);
-        currentUserId = null;
-        status.innerHTML = '<span class="status-dot offline"></span>Unable to check login status';
-      }
-    }
-
-    function listenForAuthChanges() {
-      if (!supabaseClient) return;
-
-      supabaseClient.auth.onAuthStateChange(function(event, session) {
-        console.log("Auth state:", event);
-        const status = document.getElementById("loginStatus");
-
-        if (session && session.user) {
-          currentUserId = session.user.id;
-          status.innerHTML = '<span class="status-dot online"></span>Logged in ✅';
-        } else {
-          currentUserId = null;
-          status.innerHTML = '<span class="status-dot offline"></span>Not logged in';
-        }
+    const {error:insertError}=await supabaseClient
+      .from("feature_suggestions")
+      .insert({
+        user_id:currentUserId,
+        title:title,
+        description:description,
+        suggestion_type:category
       });
+
+    if(insertError)throw insertError;
+
+    showSuggestionMessage("Suggestion submitted successfully! Thank you ❤️","success");
+    document.getElementById("suggestionForm").reset();
+    await loadMySuggestions();
+
+  }catch(error){
+    console.error("Suggestion error:",error);
+    showSuggestionMessage(
+      "Could not submit suggestion: "+(error.message||"Please try again."),
+      "error"
+    );
+  }finally{
+    button.disabled=false;
+    button.textContent="Submit Suggestion";
+  }
+}
+
+async function loadMySuggestions(){
+  const output=document.getElementById("mySuggestions");
+
+  if(!supabaseClient){
+    output.textContent="Database connection unavailable.";
+    return;
+  }
+
+  output.textContent="Loading suggestions...";
+
+  try{
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error)throw error;
+
+    const session=data.session;
+    if(!session || !session.user){
+      output.textContent="Please log in to view your suggestions.";
+      return;
     }
 
-    function openLogin() {
-      window.location.href = "Login.html";
+    currentUserId=session.user.id;
+
+    const {data:suggestions,error:suggestionError}=await supabaseClient
+      .from("feature_suggestions")
+      .select("id,title,suggestion_type,status,created_at")
+      .eq("user_id",currentUserId)
+      .order("created_at",{ascending:false})
+      .limit(50);
+
+    if(suggestionError)throw suggestionError;
+
+    output.replaceChildren();
+
+    if(!suggestions || suggestions.length===0){
+      output.textContent="You haven't submitted any suggestions yet.";
+      return;
     }
 
-    async function logoutUser() {
-      if (!supabaseClient) {
-        alert("Login system is not connected yet.");
-        return;
-      }
+    suggestions.forEach(function(item){
+      const wrapper=document.createElement("div");
+      wrapper.className="suggestion-item";
 
-      try {
-        const { error } = await supabaseClient.auth.signOut();
-        if (error) throw error;
+      const title=document.createElement("strong");
+      title.textContent=item.title||"Untitled suggestion";
 
-        currentUserId = null;
-        alert("You have been logged out.");
-        window.location.href = "Login.html";
-      } catch (error) {
-        console.error("Logout error:", error);
-        alert("Logout failed. Please try again.");
-      }
-    }
+      const details=document.createElement("div");
+      details.className="small-text";
+      details.textContent=
+        (item.suggestion_type||"suggestion")+" • "+
+        new Date(item.created_at).toLocaleDateString();
 
-    function openHistory() {
-      window.location.href = "History.html";
-    }
+      const status=document.createElement("div");
+      status.className="suggestion-status";
+      status.textContent="Status: "+
+        String(item.status||"pending").replace(/_/g," ");
 
-    function showPrivacy() {
-      alert(
-        "Vision-AI-Pro uses account information for features connected to your account. " +
-        "Please keep your login credentials private."
-      );
-    }
+      wrapper.append(title,details,status);
+      output.appendChild(wrapper);
+    });
 
-    function showFeedback() {
-      const panel = document.getElementById("feedbackPanel");
-      panel.classList.add("open");
-      panel.scrollIntoView({ behavior: "smooth", block: "start" });
-      loadMySuggestions();
-    }
+  }catch(error){
+    console.error("Suggestions loading error:",error);
+    output.textContent="Could not load suggestions: "+(error.message||"Please try again.");
+  }
+}
 
-    function closeFeedback() {
-      document.getElementById("feedbackPanel").classList.remove("open");
-    }
+/* START */
+document.getElementById("suggestionForm")
+  .addEventListener("submit",submitSuggestion);
 
-    function showSuggestionMessage(message, type) {
-      const element = document.getElementById("suggestionMessage");
-      element.textContent = message;
-      element.className = "message " + (type || "");
-    }
+loadDarkMode();
+loadLanguage();
+loadNotifications();
+checkLoginStatus();
+listenForAuthChanges();
+</script>
 
-    async function submitSuggestion(event) {
-      event.preventDefault();
-
-      const button = document.getElementById("submitSuggestion");
-      const category = document.getElementById("suggestionCategory").value;
-      const title = document.getElementById("suggestionTitle").value.trim();
-      const description = document.getElementById("suggestionDescription").value.trim();
-
-      if (!supabaseClient) {
-        showSuggestionMessage("The database connection is unavailable. Please try again later.", "error");
-        return;
-      }
-
-      if (title.length < 3 || description.length < 10) {
-        showSuggestionMessage(
-          "Please enter a title of at least 3 characters and a description of at least 10 characters.",
-          "error"
-        );
-        return;
-      }
-
-      button.disabled = true;
-      button.textContent = "Submitting...";
-
-      try {
-        const { data, error } = await supabaseClient.auth.getSession();
-
-        if (error) throw error;
-
-        const session = data.session;
-
-        if (!session || !session.user) {
-          showSuggestionMessage("Please log in first before submitting a suggestion.", "error");
-          return;
-        }
-
-        currentUserId = session.user.id;
-
-        const { error: insertError } = await supabaseClient
-          .from("feature_suggestions")
-          .insert({
-            user_id: currentUserId,
-            title: title,
-            description: description,
-            suggestion_type: category
-          });
-
-        if (insertError) {
-          console.error("Suggestion submission error:", insertError);
-          showSuggestionMessage(
-            "Could not save your suggestion: " + insertError.message,
-            "error"
-          );
-          return;
-        }
-
-        showSuggestionMessage(
-          "Suggestion submitted successfully! Thank you for helping improve Vision-AI-Pro. ❤️",
-          "success"
-        );
-
-        document.getElementById("suggestionForm").reset();
-        await loadMySuggestions();
-      } catch (error) {
-        console.error("Suggestion submission error:", error);
-        showSuggestionMessage(
-          "Something went wrong: " + (error.message || "Please try again."),
-          "error"
-        );
-      } finally {
-        button.disabled = false;
-        button.textContent = "Submit Suggestion";
-      }
-    }
-
-    async function loadMySuggestions() {
-      const output = document.getElementById("mySuggestions");
-
-      if (!supabaseClient) {
-        output.textContent = "Database connection is unavailable.";
-        return;
-      }
-
-      try {
-        const { data, error } = await supabaseClient.auth.getSession();
-
-        if (error) throw error;
-
-        const session = data.session;
-
-        if (!session || !session.user) {
-          output.textContent = "Please log in to view your submitted suggestions.";
-          return;
-        }
-
-        currentUserId = session.user.id;
-        output.textContent = "Loading your suggestions...";
-
-        const { data: suggestions, error: suggestionError } = await supabaseClient
-          .from("feature_suggestions")
-          .select("id, title, suggestion_type, status, created_at")
-          .eq("user_id", currentUserId)
-          .order("created_at", { ascending: false })
-          .limit(50);
-
-        if (suggestionError) {
-          console.error("Loading suggestions error:", suggestionError);
-          output.textContent = "Could not load suggestions: " + suggestionError.message;
-          return;
-        }
-
-        output.replaceChildren();
-
-        if (!suggestions || suggestions.length === 0) {
-          output.textContent = "You haven't submitted any suggestions yet.";
-          return;
-        }
-
-        suggestions.forEach(function(item) {
-          const wrapper = document.createElement("div");
-          wrapper.className = "suggestion-item";
-
-          const titleElement = document.createElement("strong");
-          titleElement.textContent = item.title || "Untitled suggestion";
-
-          const details = document.createElement("div");
-          details.className = "small-text";
-          details.textContent =
-            (item.suggestion_type || "suggestion") +
-            " • " +
-            new Date(item.created_at).toLocaleDateString();
-
-          const status = document.createElement("div");
-          status.className = "suggestion-status";
-          status.textContent =
-            "Status: " + String(item.status || "pending").replace(/_/g, " ");
-
-          wrapper.append(titleElement, details, status);
-          output.appendChild(wrapper);
-        });
-      } catch (error) {
-        console.error("Loading suggestions error:", error);
-        output.textContent = "Something went wrong: " + (error.message || "Please try again.");
-      }
-    }
-
-    function goHome() {
-      window.location.href = "index.html";
-    }
-
-    document.getElementById("suggestionForm").addEventListener("submit", submitSuggestion);
-
-    loadDarkMode();
-    loadLanguage();
-    loadNotifications();
-    checkLoginStatus();
-    listenForAuthChanges();
-  </script>
 </body>
 </html>
