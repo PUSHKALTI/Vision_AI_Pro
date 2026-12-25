@@ -1,1 +1,427 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vision-AI-Pro | Premium</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="phase5.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f3f6ff;color:#202438;transition:.25s
+}
+.header{
+ background:linear-gradient(135deg,#172d69,#633bd1);
+ color:white;text-align:center;padding:35px 16px 42px;
+ border-radius:0 0 28px 28px
+}
+.header .crown{font-size:43px}
+.header h1{margin:8px 0;font-size:29px}
+.header p{margin:0;color:#e0e5ff}
+.container{max-width:850px;margin:22px auto;padding:0 14px 35px}
+.card{
+ background:white;border-radius:18px;padding:21px;
+ margin-bottom:17px;box-shadow:0 5px 20px #172d6910
+}
+.card h2{font-size:19px;margin:0 0 16px}
+.muted{color:#777;font-size:13px;line-height:1.5}
+.plan-status{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:12px;flex-wrap:wrap
+}
+.plan-name{font-size:25px;font-weight:bold}
+.pill{
+ padding:7px 13px;border-radius:20px;font-size:12px;
+ font-weight:bold;background:#e8efff;color:#315cc7
+}
+.pill.premium{background:#fff1cf;color:#986300}
+.pill.error{background:#ffe6e6;color:#c62828}
+.usage-item{margin:18px 0}
+.usage-head{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.track{height:10px;background:#e9edf6;border-radius:20px;overflow:hidden;margin-top:9px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#286cff,#7042d8);border-radius:20px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.plan{
+ border:1px solid #e1e5ef;border-radius:15px;padding:17px
+}
+.plan.featured{border:2px solid #d3a33a;background:#fffaf0}
+.plan h3{margin:0 0 8px}
+.plan ul{padding-left:19px;font-size:13px;line-height:1.9}
+.price{font-size:24px;font-weight:bold;margin:12px 0}
+button{
+ border:0;border-radius:11px;padding:12px 16px;
+ font-weight:bold;cursor:pointer;font-size:14px
+}
+.primary{background:#315eea;color:white}
+.gold{background:#d6a63d;color:#302000}
+.secondary{background:#edf1ff;color:#3156bb}
+.nav{display:flex;gap:10px;flex-wrap:wrap}
+.nav button{flex:1}
+.notice{
+ background:#fff7df;color:#755000;padding:13px;
+ border-radius:12px;font-size:13px;line-height:1.5
+}
+#message{font-size:13px;margin-top:12px;line-height:1.5}
+.footer{text-align:center;color:#888;font-size:12px;padding:10px 15px 28px}
+body.dark{background:#111827;color:#f2f4fa}
+body.dark .card{background:#1d2636;box-shadow:none}
+body.dark .plan{border-color:#39445a}
+body.dark .plan.featured{background:#302b20;border-color:#b68b32}
+body.dark .muted{color:#b7c0d0}
+body.dark .track{background:#39445a}
+body.dark .secondary{background:#303e5a;color:#e4eaff}
+body.dark .notice{background:#39321f;color:#ffe3a0}
+@media(max-width:520px){
+ .plans{grid-template-columns:1fr}
+ .header h1{font-size:25px}
+ .card{padding:17px}
+}
+</style>
+</head>
+
+<body>
+
+<header class="header">
+ <div class="crown">👑</div>
+ <h1>Vision-AI-Pro Premium</h1>
+ <p>Unlock more possibilities with your AI study assistant.</p>
+</header>
+
+<main class="container">
+
+ <section class="card">
+  <h2>👤 Your Subscription</h2>
+  <div class="plan-status">
+   <div>
+    <div class="muted">Current plan</div>
+    <div class="plan-name" id="planName">Checking...</div>
+   </div>
+   <span class="pill" id="planBadge">Loading</span>
+  </div>
+  <p class="muted" id="planDescription">Checking your secure account subscription...</p>
+  <p class="muted" id="expiryText"></p>
+ </section>
+
+ <section class="card">
+  <h2>📊 Daily Usage</h2>
+  <p class="muted">Your daily usage is calculated using the UTC day, matching the backend quota system.</p>
+  <div id="usageList">
+   <p class="muted">Loading usage information...</p>
+  </div>
+  <div id="usageMessage" class="muted"></div>
+ </section>
+
+ <section class="card">
+  <h2>⭐ Choose Your Plan</h2>
+  <div class="plans">
+
+   <div class="plan">
+    <h3>Free Plan</h3>
+    <div class="price">₹0</div>
+    <div class="muted">For getting started</div>
+    <ul>
+     <li>Chat: 20 daily</li>
+     <li>Photo Solver: 5 daily</li>
+     <li>Quiz: 10 daily</li>
+     <li>Basic access</li>
+    </ul>
+    <button class="secondary" type="button" onclick="showCurrentPlan()">
+     Current plan details
+    </button>
+   </div>
+
+   <div class="plan featured">
+    <h3>👑 Premium Plan</h3>
+    <div class="price">Premium</div>
+    <div class="muted">Higher daily limits</div>
+    <ul>
+     <li>Chat: 200 daily</li>
+     <li>Photo Solver: 50 daily</li>
+     <li>Quiz: 100 daily</li>
+     <li>Higher usage allowance</li>
+    </ul>
+    <button class="gold" type="button" onclick="requestPremiumInfo()">
+     Upgrade information
+    </button>
+   </div>
+
+  </div>
+  <div id="message" role="status" aria-live="polite"></div>
+  <p class="muted">
+   Note: These are the initial database limits. Payment and automatic subscription activation are not connected yet.
+  </p>
+ </section>
+
+ <section class="card">
+  <h2>ℹ️ Feature Availability</h2>
+  <p class="muted">
+   Chat, Photo Solver and Quiz are the three request types currently accepted by the vap-api function.
+   Image Generator and Video Generator API integration is still pending.
+  </p>
+ </section>
+
+ <section class="card">
+  <h2>⚙️ Account Options</h2>
+  <div class="nav">
+   <button class="secondary" onclick="location.href='Account.html'">👤 Account</button>
+   <button class="secondary" onclick="location.href='Setting.html'">⚙️ Settings</button>
+   <button class="primary" onclick="location.href='index.html'">🏠 Home</button>
+  </div>
+  <div style="margin-top:12px">
+   <button class="secondary" style="width:100%" onclick="toggleDarkMode()">🌙 Toggle Dark Mode</button>
+  </div>
+ </section>
+
+</main>
+
+<footer class="footer">Vision-AI-Pro ❤️</footer>
+
+<script>
+"use strict";
+
+const FEATURE_LIMITS = {
+ free: {
+  chat:20,
+  photo_solver:5,
+  quiz:10
+ },
+ premium: {
+  chat:200,
+  photo_solver:50,
+  quiz:100
+ }
+};
+
+function getClient(){
+ return window.VAP_SB || null;
+}
+
+function setMessage(text){
+ document.getElementById("message").textContent=text;
+}
+
+function toggleDarkMode(){
+ document.body.classList.toggle("dark");
+ localStorage.setItem(
+  "vap_dark_mode",
+  document.body.classList.contains("dark") ? "true" : "false"
+ );
+}
+
+function loadDarkMode(){
+ if(localStorage.getItem("vap_dark_mode")==="true"){
+  document.body.classList.add("dark");
+ }
+}
+
+function showCurrentPlan(){
+ setMessage("Your current plan is displayed above. Plan changes require authorized admin approval.");
+}
+
+function requestPremiumInfo(){
+ const plan=document.getElementById("planName").textContent;
+ if(plan==="Checking..." || plan==="Unavailable"){
+  setMessage("Please wait until your account plan has loaded.");
+  return;
+ }
+ if(plan==="Premium"){
+  setMessage("Your account is already on the Premium plan.");
+ }else{
+  setMessage("Premium upgrade is not yet connected to a payment gateway. Contact the authorized administrator for plan activation.");
+ }
+}
+
+function formatFeature(name){
+ if(name==="photo_solver") return "Photo Solver";
+ return name.charAt(0).toUpperCase()+name.slice(1);
+}
+
+async function loadPremiumPage(){
+ const client=getClient();
+
+ if(!client){
+  document.getElementById("planName").textContent="Unavailable";
+  document.getElementById("planBadge").textContent="Connection error";
+  document.getElementById("planBadge").className="pill error";
+  document.getElementById("planDescription").textContent=
+   "Supabase connection was not found. Check phase5.js.";
+  document.getElementById("usageList").textContent=
+   "Usage cannot be loaded.";
+  return;
+ }
+
+ try{
+  const sessionResult=await client.auth.getSession();
+
+  if(sessionResult.error) throw sessionResult.error;
+
+  const session=sessionResult.data.session;
+
+  if(!session || !session.user){
+   document.getElementById("planName").textContent="Login required";
+   document.getElementById("planBadge").textContent="Not logged in";
+   document.getElementById("planBadge").className="pill error";
+   document.getElementById("planDescription").textContent=
+    "Please login to view your subscription and usage.";
+   document.getElementById("usageList").innerHTML=
+    '<button class="primary" onclick="location.href=\'Login.html\'">Login</button>';
+   return;
+  }
+
+  // Get plan from secure database RPC.
+  const planResult=await client.rpc("vap_get_my_plan");
+
+  if(planResult.error) throw planResult.error;
+
+  const planRow=Array.isArray(planResult.data)
+   ? planResult.data[0]
+   : planResult.data;
+
+  if(!planRow || !["free","premium"].includes(planRow.plan)){
+   throw new Error("Invalid subscription response.");
+  }
+
+  const plan=planRow.plan;
+  const limits=FEATURE_LIMITS[plan];
+
+  document.getElementById("planName").textContent=
+   plan==="premium" ? "👑 Premium" : "Free";
+
+  document.getElementById("planBadge").textContent=
+   plan==="premium" ? "PREMIUM ACTIVE" : "FREE PLAN";
+
+  document.getElementById("planBadge").className=
+   plan==="premium" ? "pill premium" : "pill";
+
+  document.getElementById("planDescription").textContent=
+   plan==="premium"
+    ? "Your account currently has Premium plan access."
+    : "You are using the Free plan. You can view your daily limits below.";
+
+  if(planRow.expires_at){
+   document.getElementById("expiryText").textContent=
+    "Plan expiry: "+new Date(planRow.expires_at).toLocaleString();
+  }else if(plan==="premium"){
+   document.getElementById("expiryText").textContent=
+    "No expiry date is currently set.";
+  }else{
+   document.getElementById("expiryText").textContent="";
+  }
+
+  await loadUsage(client,session.user.id,limits);
+
+ }catch(error){
+  console.error("Premium page error:",error);
+  document.getElementById("planName").textContent="Unavailable";
+  document.getElementById("planBadge").textContent="Could not load";
+  document.getElementById("planBadge").className="pill error";
+  document.getElementById("planDescription").textContent=
+   "Unable to verify your plan. Please try again.";
+  document.getElementById("usageList").textContent=
+   "Usage information is unavailable.";
+ }
+}
+
+async function loadUsage(client,userId,limits){
+ const usageList=document.getElementById("usageList");
+ const usageMessage=document.getElementById("usageMessage");
+
+ // Match the backend's UTC daily window.
+ const now=new Date();
+ const utcStart=new Date(Date.UTC(
+  now.getUTCFullYear(),
+  now.getUTCMonth(),
+  now.getUTCDate()
+ ));
+
+ const result=await client
+  .from("usage_events")
+  .select("feature,created_at")
+  .eq("user_id",userId)
+  .gte("created_at",utcStart.toISOString());
+
+ if(result.error){
+  console.error("Usage read error:",result.error);
+  usageList.textContent=
+   "Unable to read usage history. Please check database permissions.";
+  return;
+ }
+
+ const counts={
+  chat:0,
+  photo_solver:0,
+  quiz:0
+ };
+
+ (result.data||[]).forEach(row=>{
+  if(Object.prototype.hasOwnProperty.call(counts,row.feature)){
+   counts[row.feature]++;
+  }
+ });
+
+ usageList.innerHTML="";
+
+ ["chat","photo_solver","quiz"].forEach(feature=>{
+  const limit=limits[feature];
+  const used=counts[feature];
+  const remaining=Math.max(0,limit-used);
+  const percentage=limit>0
+   ? Math.min(100,(used/limit)*100)
+   : 0;
+
+  const item=document.createElement("div");
+  item.className="usage-item";
+
+  const head=document.createElement("div");
+  head.className="usage-head";
+
+  const name=document.createElement("strong");
+  name.textContent=formatFeature(feature);
+
+  const value=document.createElement("span");
+  value.textContent=used+" / "+limit+" used";
+
+  head.append(name,value);
+
+  const track=document.createElement("div");
+  track.className="track";
+
+  const fill=document.createElement("div");
+  fill.className="fill";
+  fill.style.width=percentage+"%";
+
+  track.appendChild(fill);
+
+  const detail=document.createElement("div");
+  detail.className="muted";
+  detail.style.marginTop="6px";
+  detail.textContent=remaining+" remaining today";
+
+  item.append(head,track,detail);
+  usageList.appendChild(item);
+ });
+
+ usageMessage.textContent=
+  "Usage shown here is read-only. The backend enforces the actual daily limits.";
+}
+
+function startPremiumPage(){
+ loadDarkMode();
+ loadPremiumPage();
+}
+
+if(document.readyState==="loading"){
+ document.addEventListener("DOMContentLoaded",startPremiumPage);
+}else{
+ startPremiumPage();
+}
+</script>
+
+</body>
+</html>
+
