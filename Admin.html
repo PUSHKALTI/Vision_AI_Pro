@@ -1,1 +1,108 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vision AI Pro - Admin Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#fff;font-family:Arial,sans-serif;padding:20px}
+main{max-width:900px;margin:auto}
+h1{color:#8ab4ff}
+.card{background:#17213a;border:1px solid #293958;border-radius:14px;padding:18px;margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.value{font-size:28px;font-weight:bold;margin-top:8px}
+small{color:#aab8d0}
+button{padding:12px 18px;border:0;border-radius:8px;background:#3978ee;color:white;font-weight:bold}
+#error{color:#ff9292}
+#dashboard{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Vision AI Pro</h1>
+<h2>Admin Dashboard</h2>
+<p id="status">Checking your account...</p>
+<p id="error"></p>
+
+<section id="dashboard">
+<div class="grid">
+<div class="card">Total users<div class="value" id="total">—</div></div>
+<div class="card">New users (7 days)<div class="value" id="newUsers">—</div></div>
+<div class="card">Active users (7 days)<div class="value" id="activeUsers">—</div></div>
+<div class="card">API errors (7 days)<div class="value" id="apiErrors">—</div></div>
+</div>
+
+<div class="card">
+<h3>Feature usage — last 7 days</h3>
+<pre id="usage">Loading...</pre>
+</div>
+
+<div class="card">
+<h3>Active plans</h3>
+<pre id="plans">Loading...</pre>
+</div>
+
+<small id="generated"></small>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "PASTE_YOUR_EXISTING_SUPABASE_URL";
+const SUPABASE_KEY = "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY";
+
+const client = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function loadDashboard(){
+  const status = document.getElementById("status");
+  const errorBox = document.getElementById("error");
+
+  const {data: sessionData, error: sessionError} =
+    await client.auth.getSession();
+
+  if(sessionError || !sessionData.session){
+    status.textContent = "Please log in with your Admin account.";
+    return;
+  }
+
+  status.textContent = "Checking Admin permission...";
+
+  const {data, error} =
+    await client.rpc("vap_admin_dashboard_summary");
+
+  if(error || !data){
+    status.textContent = "Dashboard access unavailable.";
+    errorBox.textContent =
+      "Admin permission missing, or dashboard could not load. Please check the authorized Admin account.";
+    return;
+  }
+
+  document.getElementById("total").textContent =
+    data.total_users ?? 0;
+  document.getElementById("newUsers").textContent =
+    data.new_users_last_7_days ?? 0;
+  document.getElementById("activeUsers").textContent =
+    data.active_users_last_7_days ?? 0;
+  document.getElementById("apiErrors").textContent =
+    data.api_errors_last_7_days ?? 0;
+
+  document.getElementById("usage").textContent =
+    JSON.stringify(data.feature_usage ?? {}, null, 2);
+  document.getElementById("plans").textContent =
+    JSON.stringify(data.plans ?? {}, null, 2);
+  document.getElementById("generated").textContent =
+    "Updated: " + (data.generated_at ?? "Unknown");
+
+  document.getElementById("dashboard").style.display = "block";
+  status.textContent = "Admin access verified.";
+}
+
+loadDashboard();
+</script>
+</body>
+</html>
