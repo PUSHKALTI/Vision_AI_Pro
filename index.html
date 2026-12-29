@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html>
 <head>
@@ -5,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="phase5.js"></script>
+
     <style>
         body {
             background-color: white;
@@ -13,14 +15,9 @@
             margin: 0;
             padding: 30px 15px;
         }
-        h1 {
-            color: #222;
-            margin-bottom: 10px;
-        }
-        p {
-            color: #555;
-            margin-bottom: 25px;
-        }
+        h1 { color: #222; margin-bottom: 10px; }
+        p { color: #555; margin-bottom: 25px; }
+
         .menu-button {
             padding: 12px 18px;
             margin: 6px;
@@ -30,18 +27,11 @@
             font-size: 15px;
             cursor: pointer;
         }
-        .chat {
-            background-color: #20b85a;
-        }
-        .photo {
-            background-color: #2878e8;
-        }
-        .image {
-            background-color: #e83e5b;
-        }
-        .quiz {
-            background-color: orange;
-        }
+        .chat { background-color: #20b85a; }
+        .photo { background-color: #2878e8; }
+        .image { background-color: #e83e5b; }
+        .quiz { background-color: orange; }
+
         .top-right {
             position: absolute;
             top: 18px;
@@ -77,55 +67,101 @@
             justify-content: center;
             box-shadow: 0 3px 10px rgba(0,0,0,0.12);
         }
-        .settings-icon:hover {
-            transform: rotate(20deg);
-        }
-        .menu-button:hover {
-            opacity: 0.9;
-        }
+        .settings-icon:hover,
+        .menu-button:hover,
         .login-status:hover {
             opacity: 0.9;
         }
+        #adminDashboardLink {
+            display: none;
+            margin-top: 24px;
+            font-size: 12px;
+            color: #555;
+            text-decoration: none;
+            padding: 6px 10px;
+            border-radius: 15px;
+            background: #f1f3f5;
+        }
     </style>
 </head>
+
 <body>
     <div class="top-right">
         <a href="Login.html" id="loginStatus" class="login-status">⚫ Login</a>
         <a href="Setting.html" class="settings-icon" title="Setting">⚙️</a>
     </div>
+
     <h1>Vision AI Pro</h1>
     <p>Welcome to Vision AI Pro</p>
+
     <a href="Chat.html">
         <button class="menu-button chat">💬 AI Chat</button>
     </a>
+
     <a href="PhotoSolver.html">
         <button class="menu-button photo">📷 Photo Solver</button>
     </a>
+
     <a href="ImageGenerator.html">
         <button class="menu-button image">🖼️ Image Generator</button>
     </a>
+
     <a href="QuizBattle.html">
         <button class="menu-button quiz">🎯 Quiz Battle</button>
     </a>
+
+    <div>
+        <a href="Admin.html" id="adminDashboardLink">
+            Admin Dashboard
+        </a>
+    </div>
+
     <script>
         const loginStatus = document.getElementById("loginStatus");
+        const adminLink = document.getElementById("adminDashboardLink");
+
         async function updateLoginStatus() {
+            adminLink.style.display = "none";
+
             if (!window.VAP_SB) {
                 console.log("Supabase client not found.");
                 return;
             }
-            const { data } = await window.VAP_SB.auth.getSession();
-            if (data.session) {
+
+            try {
+                const { data, error } =
+                    await window.VAP_SB.auth.getSession();
+
+                if (error) throw error;
+
+                if (!data.session) {
+                    loginStatus.textContent = "⚫ Login";
+                    loginStatus.classList.remove("logged-in");
+                    loginStatus.href = "Login.html";
+                    return;
+                }
+
                 loginStatus.textContent = "🟢 Logged in";
                 loginStatus.classList.add("logged-in");
                 loginStatus.href = "Account.html";
-            } else {
-                loginStatus.textContent = "⚫ Login";
-                loginStatus.classList.remove("logged-in");
-                loginStatus.href = "Login.html";
+
+                const { error: adminError } =
+                    await window.VAP_SB.rpc(
+                        "vap_admin_dashboard_summary"
+                    );
+
+                if (!adminError) {
+                    adminLink.style.display = "inline-block";
+                }
+
+            } catch (err) {
+                console.error("Home page error:", err);
+                adminLink.style.display = "none";
             }
         }
+
         updateLoginStatus();
+
         if (window.VAP_SB) {
             window.VAP_SB.auth.onAuthStateChange(function () {
                 updateLoginStatus();
