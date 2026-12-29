@@ -4,28 +4,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vision AI Pro - Admin Dashboard</title>
+<title>Vision AI Pro | Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#fff;font-family:Arial,sans-serif;padding:20px}
-main{max-width:900px;margin:auto}
+body{margin:0;padding:20px;background:#0b1020;color:#fff;font-family:Arial,sans-serif}
+main{max-width:950px;margin:auto}
 h1{color:#8ab4ff}
 .card{background:#17213a;border:1px solid #293958;border-radius:14px;padding:18px;margin:14px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.value{font-size:28px;font-weight:bold;margin-top:8px}
+.value{font-size:28px;font-weight:bold;margin-top:10px}
 small{color:#aab8d0}
-button{padding:12px 18px;border:0;border-radius:8px;background:#3978ee;color:white;font-weight:bold}
-#error{color:#ff9292}
+button{padding:11px 17px;border:0;border-radius:8px;background:#3978ee;color:white;font-weight:bold;cursor:pointer}
+#error{color:#ff9292;white-space:pre-wrap}
 #dashboard{display:none}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 <main>
 <h1>Vision AI Pro</h1>
 <h2>Admin Dashboard</h2>
-<p id="status">Checking your account...</p>
+<p id="status">Checking account...</p>
 <p id="error"></p>
+<button id="refresh" onclick="loadDashboard()" style="display:none">Refresh Dashboard</button>
 
 <section id="dashboard">
 <div class="grid">
@@ -34,24 +36,21 @@ button{padding:12px 18px;border:0;border-radius:8px;background:#3978ee;color:whi
 <div class="card">Active users (7 days)<div class="value" id="activeUsers">—</div></div>
 <div class="card">API errors (7 days)<div class="value" id="apiErrors">—</div></div>
 </div>
-
 <div class="card">
 <h3>Feature usage — last 7 days</h3>
-<pre id="usage">Loading...</pre>
+<pre id="usage">—</pre>
 </div>
-
 <div class="card">
 <h3>Active plans</h3>
-<pre id="plans">Loading...</pre>
+<pre id="plans">—</pre>
 </div>
-
 <small id="generated"></small>
 </section>
 </main>
 
 <script>
-const SUPABASE_URL = "PASTE_YOUR_EXISTING_SUPABASE_URL";
-const SUPABASE_KEY = "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY";
+const SUPABASE_URL = "https://swyvrgpapuralxngfoxd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_3BE4yCQ_mcVmKDGIvG4mNQ_EtL_7J";
 
 const client = window.supabase.createClient(
   SUPABASE_URL,
@@ -61,24 +60,27 @@ const client = window.supabase.createClient(
 async function loadDashboard(){
   const status = document.getElementById("status");
   const errorBox = document.getElementById("error");
+  const dashboard = document.getElementById("dashboard");
+
+  status.textContent = "Checking Admin permission...";
+  errorBox.textContent = "";
+  dashboard.style.display = "none";
 
   const {data: sessionData, error: sessionError} =
     await client.auth.getSession();
 
   if(sessionError || !sessionData.session){
-    status.textContent = "Please log in with your Admin account.";
+    status.textContent = "Please log in with your authorized Admin email.";
     return;
   }
-
-  status.textContent = "Checking Admin permission...";
 
   const {data, error} =
     await client.rpc("vap_admin_dashboard_summary");
 
   if(error || !data){
-    status.textContent = "Dashboard access unavailable.";
+    status.textContent = "Admin dashboard could not be loaded.";
     errorBox.textContent =
-      "Admin permission missing, or dashboard could not load. Please check the authorized Admin account.";
+      error?.message || "No dashboard data returned.";
     return;
   }
 
@@ -98,7 +100,8 @@ async function loadDashboard(){
   document.getElementById("generated").textContent =
     "Updated: " + (data.generated_at ?? "Unknown");
 
-  document.getElementById("dashboard").style.display = "block";
+  dashboard.style.display = "block";
+  document.getElementById("refresh").style.display = "inline-block";
   status.textContent = "Admin access verified.";
 }
 
