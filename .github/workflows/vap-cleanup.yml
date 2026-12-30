@@ -1,1 +1,53 @@
 
+
+name: Vision AI Pro - Automatic Cleanup
+
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cleanup:
+    name: Run Supabase Cleanup
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    steps:
+      - name: Validate required secrets
+        shell: bash
+        env:
+          CLEANUP_URL: ${{ secrets.SUPABASE_CLEANUP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$CLEANUP_URL" ]; then
+            echo "SUPABASE_CLEANUP_URL is missing."
+            exit 1
+          fi
+
+          if [ -z "$CRON_SECRET" ]; then
+            echo "CRON_SECRET is missing."
+            exit 1
+          fi
+
+      - name: Call cleanup function
+        shell: bash
+        env:
+          CLEANUP_URL: ${{ secrets.SUPABASE_CLEANUP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          response=$(curl \
+            --silent \
+            --show-error \
+            --fail-with-body \
+            --max-time 60 \
+            --request POST \
+            --header "Authorization: Bearer ${CRON_SECRET}" \
+            --header "Content-Type: application/json" \
+            "$CLEANUP_URL")
+
+          echo "Cleanup response:"
+          echo "$response"
