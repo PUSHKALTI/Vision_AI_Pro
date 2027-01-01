@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -443,38 +442,64 @@ async function saveChatMessage(sender,message) {
 /* UPDATE TITLE AND ACTIVITY */
 
 async function updateConversationTitle(message) {
-  if(!currentConversationId || !currentUserId) return;
+  if (!currentConversationId || !currentUserId) return;
 
-  const {data,error} = await supabaseClient
-    .from("chat_conversations")
-    .select("title")
-    .eq("id",currentConversationId)
-    .eq("user_id",currentUserId)
-    .single();
+  try {
+    const { data, error } = await supabaseClient
+      .from("chat_conversations")
+      .select("title")
+      .eq("id", currentConversationId)
+      .eq("user_id", currentUserId)
+      .single();
 
-  if(error) throw error;
+    if (error) throw error;
 
-  let title = data.title || "New Chat";
+    const oldTitle = (data.title || "").trim();
 
-  if(title === "New Chat") {
-    title = message.replace(/\s+/g," ").trim();
-    if(title.length > 42) {
-      title = title.substring(0,42).trim() + "...";
+    // Rename only generic titles, never overwrite a meaningful title.
+    const genericTitles = [
+      "",
+      "New Chat",
+      "Previous Chat"
+    ];
+
+    if (genericTitles.includes(oldTitle)) {
+      let newTitle = message.replace(/\s+/g, " ").trim();
+
+      if (newTitle.length > 42) {
+        newTitle = newTitle.substring(0, 42).trim() + "...";
+      }
+
+      if (newTitle) {
+        const { error: updateError } = await supabaseClient
+          .from("chat_conversations")
+          .update({
+            title: newTitle,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", currentConversationId)
+          .eq("user_id", currentUserId);
+
+        if (updateError) throw updateError;
+      }
+    } else {
+      const { error: updateError } = await supabaseClient
+        .from("chat_conversations")
+        .update({
+          updated_at: new Date().toISOString()
+        })
+        .eq("id", currentConversationId)
+        .eq("user_id", currentUserId);
+
+      if (updateError) throw updateError;
     }
+
+    await loadConversations();
+
+  } catch (error) {
+    console.error("Conversation title update error:", error);
+    setStatus("Chat title update failed. Please try again.");
   }
-
-  const {error:updateError} = await supabaseClient
-    .from("chat_conversations")
-    .update({
-      title:title,
-      updated_at:new Date().toISOString()
-    })
-    .eq("id",currentConversationId)
-    .eq("user_id",currentUserId);
-
-  if(updateError) throw updateError;
-
-  await loadConversations();
 }
 
 /* REQUEST ID */
