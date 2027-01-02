@@ -27,7 +27,7 @@ textarea:focus,select:focus{border-color:#0284c7;box-shadow:0 0 0 3px rgba(2,132
 .status{padding:13px;border-radius:12px;background:#eff6ff;color:#075985;margin-top:15px;font-weight:600;display:none;line-height:1.5}
 .result-box{background:#f8fafc;border:2px solid #e2e8f0;border-radius:16px;padding:19px;line-height:1.7;min-height:90px;color:#334155;overflow-wrap:anywhere}
 .result-box h3{color:#075985;margin-top:0}.answer{background:#ecfdf5;border-left:5px solid #16a34a;padding:15px;border-radius:10px;margin-top:10px;color:#14532d}
-.nav-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.nav-buttons button{min-width:145px}
+.history-list{display:grid;gap:10px}.history-item{display:block;width:100%;margin:0;text-align:left;background:#eff6ff;color:#0c4a6e;border:1px solid #bfdbfe;padding:13px}.history-item small{display:block;color:#64748b;font-weight:400;margin-top:5px}.nav-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.nav-buttons button{min-width:145px}
 footer{text-align:center;padding:25px;font-size:13px;opacity:.88}
 .loader{display:inline-block;width:18px;height:18px;border:3px solid #bae6fd;border-top-color:#0284c7;border-radius:50%;animation:spin .8s linear infinite;vertical-align:middle;margin-right:8px}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -72,6 +72,12 @@ footer{text-align:center;padding:25px;font-size:13px;opacity:.88}
 <p class="small-note">Your question is sent securely to the Vision-AI-Pro backend. The current backend confirms and tracks the request; actual AI-generated explanations will be added in Phase 9.</p>
 </section>
 <section class="card"><div class="section-title">🧠 3. Solution &amp; Explanation</div><div id="result" class="result-box">Your solution will appear here.</div></section>
+<section class="card">
+<div class="section-title">🕘 4. Photo Solver History</div>
+<p class="intro">Your saved questions and solutions appear here. Select an item to reopen it.</p>
+<div id="photoHistoryList" class="history-list"><p class="small-note">Loading your saved history...</p></div>
+<button class="blue" type="button" onclick="loadPhotoSolverHistory()">↻ Refresh History</button>
+</section>
 <section class="card">
 <div class="section-title">🚀 Vision-AI-Pro</div>
 <p class="intro">Continue learning with your other Vision-AI-Pro tools.</p>
@@ -238,7 +244,77 @@ async function savePhotoHistory(question,answer,selectedLanguage){
   if(insertError)throw insertError;
   console.log("Photo Solver history saved for Central History.");
   showStatus("✅ Solution created and saved in your account's Central History.");
+  await loadPhotoSolverHistory();
  }catch(error){console.error("Photo Solver history save error:",error);showStatus("⚠️ Request completed, but the result could not be saved to Central History. Check your connection.");}
+}
+async function loadPhotoSolverHistory(){
+ const list=document.getElementById("photoHistoryList");
+ if(!list)return;
+ if(!supabaseClient){list.textContent="Supabase connection is unavailable.";return;}
+ list.textContent="Loading your saved questions...";
+ try{
+  const {data:userData,error:userError}=await supabaseClient.auth.getUser();
+  if(userError)throw userError;
+  const user=userData&&userData.user;
+  if(!user){list.textContent="Please log in to see your saved Photo Solver history.";return;}
+  const {data,error}=await supabaseClient.from("photo_solver_history")
+   .select("id,question,language,created_at")
+   .eq("user_id",user.id).order("created_at",{ascending:false}).limit(50);
+  if(error)throw error;
+  list.replaceChildren();
+  if(!data||data.length===0){list.textContent="No saved Photo Solver questions yet.";return;}
+  data.forEach(function(item){
+   const button=document.createElement("button");button.type="button";button.className="history-item";
+   const question=(item.question||"Untitled question").replace(/\s+/g," ").trim();
+   const title=document.createElement("strong");title.textContent=question.length>100?question.slice(0,100)+"…":question;
+   const meta=document.createElement("small");
+   const date=item.created_at?new Date(item.created_at).toLocaleString():"Saved question";
+   meta.textContent=(item.language||"English")+" • "+date;
+   button.append(title,meta);
+   button.addEventListener("click",function(){restorePhotoHistory(item.id);});
+   list.appendChild(button);
+  });
+ }catch(error){
+  console.error("Photo Solver history load error:",error);
+  list.textContent="History could not be loaded. Please refresh or check your login.";
+ }
+}
+function renderSavedAnswerSafely(html){
+ const parsed=new DOMParser().parseFromString(String(html||""),"text/html");
+ const allowed=new Set(["H3","P","STRONG","B","BR","DIV"]);
+ function copySafe(source){
+  const fragment=document.createDocumentFragment();
+  source.childNodes.forEach(function(node){
+   if(node.nodeType===Node.TEXT_NODE){fragment.appendChild(document.createTextNode(node.textContent||""));return;}
+   if(node.nodeType!==Node.ELEMENT_NODE)return;
+   if(!allowed.has(node.tagName)){fragment.appendChild(document.createTextNode(node.textContent||""));return;}
+   const clean=document.createElement(node.tagName.toLowerCase());
+   clean.appendChild(copySafe(node));fragment.appendChild(clean);
+  });
+  return fragment;
+ }
+ result.replaceChildren(copySafe(parsed.body));
+}
+async function restorePhotoHistory(historyId){
+ if(!supabaseClient)return;
+ try{
+  const {data:userData,error:userError}=await supabaseClient.auth.getUser();
+  if(userError)throw userError;
+  const user=userData&&userData.user;
+  if(!user){showStatus("Please log in to reopen saved history.");return;}
+  const {data,error}=await supabaseClient.from("photo_solver_history")
+   .select("question,answer,language,created_at")
+   .eq("id",historyId).eq("user_id",user.id).single();
+  if(error)throw error;
+  questionText.value=data.question||"";
+  language.value=data.language||"English";
+  renderSavedAnswerSafely(data.answer||"No saved solution was found.");
+  showStatus("✅ Saved question and solution reopened. The original photo is not stored in the current history table.");
+  document.getElementById("questionText").scrollIntoView({behavior:"smooth",block:"center"});
+ }catch(error){
+  console.error("Photo Solver history restore error:",error);
+  showStatus("❌ Could not reopen this saved question. Please refresh and try again.");
+ }
 }
 function clearAll(){
  if(isSolving)return;
@@ -250,7 +326,10 @@ function escapeHTML(value){return String(value).replace(/&/g,"&amp;").replace(/<
 function goHome(){window.location.href="index.html";}
 function goChat(){window.location.href="Chat.html";}
 function goQuiz(){window.location.href="QuizBattle.html";}
-window.addEventListener("load",function(){console.log("Vision-AI-Pro Photo Solver loaded.");});
+window.addEventListener("load",function(){
+ console.log("Vision-AI-Pro Photo Solver loaded.");
+ loadPhotoSolverHistory();
+});
 window.addEventListener("beforeunload",closeCamera);
 </script>
 </body>
