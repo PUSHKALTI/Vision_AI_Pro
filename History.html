@@ -3,511 +3,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vision-AI-Pro - History</title>
+<meta name="theme-color" content="#f3f6fb">
+<title>Vision-AI-Pro | History</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{
-    box-sizing:border-box;
-}
-body{
-    margin:0;
-    font-family:Arial, sans-serif;
-    background:linear-gradient(135deg,#eef7ff,#f8fbff);
-    color:#17324d;
-    min-height:100vh;
-}
-header{
-    background:linear-gradient(135deg,#2563eb,#4f46e5);
-    color:white;
-    text-align:center;
-    padding:25px 15px;
-}
-header h1{
-    margin:0;
-    font-size:30px;
-}
-header p{
-    margin:8px 0 0;
-    font-size:15px;
-}
-.container{
-    width:92%;
-    max-width:900px;
-    margin:25px auto;
-}
-.back{
-    display:inline-block;
-    text-decoration:none;
-    background:white;
-    color:#2563eb;
-    padding:11px 18px;
-    border-radius:12px;
-    font-weight:bold;
-    margin-bottom:18px;
-    box-shadow:0 3px 12px rgba(0,0,0,.10);
-}
-.categories{
-    display:grid;
-    grid-template-columns:repeat(2,1fr);
-    gap:14px;
-    margin-bottom:20px;
-}
-.category{
-    border:0;
-    border-radius:16px;
-    padding:20px 12px;
-    font-size:16px;
-    font-weight:bold;
-    cursor:pointer;
-    background:white;
-    color:#17324d;
-    box-shadow:0 4px 15px rgba(0,0,0,.10);
-}
-.category:hover{
-    transform:translateY(-2px);
-}
-.category.active{
-    background:#2563eb;
-    color:white;
-}
-.history-box{
-    background:white;
-    border-radius:18px;
-    padding:20px;
-    box-shadow:0 5px 20px rgba(0,0,0,.10);
-}
-.history-title{
-    margin-top:0;
-    color:#17324d;
-}
-.status{
-    padding:12px;
-    border-radius:10px;
-    background:#f1f5f9;
-    margin-bottom:15px;
-}
-.item{
-    border-left:5px solid #2563eb;
-    background:#f8fafc;
-    padding:15px;
-    margin:12px 0;
-    border-radius:10px;
-}
-.item-question{
-    font-weight:bold;
-    font-size:17px;
-    margin-bottom:8px;
-}
-.item-answer{
-    white-space:pre-wrap;
-    line-height:1.5;
-}
-.item-date{
-    color:#64748b;
-    font-size:12px;
-    margin-top:10px;
-}
-.empty{
-    text-align:center;
-    padding:35px 15px;
-    color:#64748b;
-}
-.loading{
-    text-align:center;
-    padding:25px;
-}
-footer{
-    text-align:center;
-    padding:25px;
-    color:#64748b;
-    font-size:13px;
-}
-@media(max-width:600px){
-    header h1{
-        font-size:24px;
-    }
-    .categories{
-        grid-template-columns:1fr;
-    }
-    .category{
-        padding:17px;
-    }
-    .history-box{
-        padding:15px;
-    }
-}
+:root{--bg:#f3f6fb;--surface:#fff;--ink:#203047;--muted:#68778d;--line:#e5ebf3;--blue:#4169d8;--blue-soft:#edf2ff;--shadow:0 12px 32px rgba(35,55,85,.08);--radius:20px}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(145deg,#f3f7fc,#f8faff 55%,#f2f5fb);color:var(--ink)}
+header{padding:34px 18px 30px;text-align:center;color:#fff;background:linear-gradient(120deg,#4169d8,#5367c8 55%,#6878d7)}
+header h1{margin:0;font-size:clamp(25px,4vw,34px)}
+header p{margin:9px 0 0;color:rgba(255,255,255,.88);font-size:14px}
+.container{width:min(960px,92%);margin:26px auto 38px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.back,.refresh{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:11px 16px;background:#fff;color:#3559bd;text-decoration:none;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 3px 12px rgba(35,55,85,.05)}
+.refresh:disabled{opacity:.55;cursor:wait}
+.categories{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.category{min-height:92px;border:1px solid var(--line);border-radius:16px;padding:15px 10px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(35,55,85,.045);transition:transform .16s,border-color .16s,background .16s}
+.category:hover{transform:translateY(-2px);border-color:#b9c8f4}
+.category.active{background:var(--blue-soft);border:1.5px solid #9eb2f1;color:#294db1}
+.category .emoji{display:block;font-size:23px;margin-bottom:8px}
+.history-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);min-height:270px}
+.history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.history-title{font-size:21px;margin:0}
+.status{padding:12px 14px;border-radius:12px;background:#f4f7fb;color:#52637b;font-size:13px;margin-bottom:14px;line-height:1.45}
+.item{border:1px solid var(--line);border-left:4px solid #7792e4;background:#fbfcff;padding:15px 16px;margin:11px 0;border-radius:12px;overflow-wrap:anywhere}
+.item-question{font-weight:700;font-size:15px;margin-bottom:8px;line-height:1.45}
+.item-answer{white-space:pre-wrap;line-height:1.55;font-size:14px;color:#34445a}
+.item-date{color:var(--muted);font-size:12px;margin-top:11px}
+.item-meta{color:#60718b;font-size:12px;margin-top:8px}
+.empty{text-align:center;padding:42px 14px;color:var(--muted);line-height:1.6}
+.empty .empty-icon{display:block;font-size:34px;margin-bottom:8px}
+footer{text-align:center;padding:22px;color:#8390a3;font-size:12px}
+@media(max-width:700px){.categories{grid-template-columns:repeat(2,minmax(0,1fr))}.category{min-height:84px}}
+@media(max-width:420px){.container{width:94%;margin-top:18px}.history-box{padding:15px}.topbar{align-items:stretch}.back,.refresh{padding:10px 12px}.category{font-size:13px}}
 </style>
 </head>
 <body>
-<header>
-    <h1>📚 Vision-AI-Pro History</h1>
-    <p>Your activity in one place</p>
-</header>
-<div class="container">
-    <a class="back" href="index.html">← Home</a>
-    <div class="categories">
-        <button class="category active" onclick="showHistory('chat',this)">
-            💬 Chat History
-        </button>
-        <button class="category" onclick="showHistory('photo',this)">
-            📷 Photo Solver History
-        </button>
-        <button class="category" onclick="showHistory('image',this)">
-            🖼️ Image Generator History
-        </button>
-        <button class="category" onclick="showHistory('quiz',this)">
-            🏆 Quiz Battle History
-        </button>
-    </div>
-    <div class="history-box">
-        <h2 class="history-title" id="historyTitle">
-            💬 Chat History
-        </h2>
-        <div id="status" class="status">
-            Loading history...
-        </div>
-        <div id="historyList"></div>
-    </div>
-</div>
-<footer>
-    Vision-AI-Pro ❤️
-</footer>
+<header><h1>📚 Vision-AI-Pro History</h1><p>Your learning activity, all in one place</p></header>
+<main class="container">
+  <div class="topbar"><a class="back" href="index.html">← Home</a><button class="refresh" id="refreshButton" type="button" onclick="refreshHistory()">↻ Refresh</button></div>
+  <nav class="categories" aria-label="History categories">
+    <button class="category active" type="button" data-type="chat" onclick="showHistory('chat')"><span class="emoji">💬</span>AI Chat</button>
+    <button class="category" type="button" data-type="photo" onclick="showHistory('photo')"><span class="emoji">📷</span>Photo Solver</button>
+    <button class="category" type="button" data-type="image" onclick="showHistory('image')"><span class="emoji">🖼️</span>Image Generator</button>
+    <button class="category" type="button" data-type="quiz" onclick="showHistory('quiz')"><span class="emoji">🏆</span>Quiz Battle</button>
+  </nav>
+  <section class="history-box">
+    <div class="history-heading"><h2 class="history-title" id="historyTitle">💬 AI Chat History</h2></div>
+    <div id="status" class="status" role="status" aria-live="polite">Loading your history…</div>
+    <div id="historyList"></div>
+  </section>
+</main>
+<footer>Vision-AI-Pro · Learn • Solve • Improve</footer>
 <script>
-/* ==============================
-   SUPABASE CONFIG
-   ============================== */
-const SUPABASE_URL =
-"https://swyvrgpapuralxngfoxd.supabase.co";
-/*
- IMPORTANT:
- Paste the SAME SUPABASE PUBLISHABLE KEY
- that is already working in PhotoSolver.html.
- Do NOT use a secret/service-role key.
-*/
-const SUPABASE_PUBLISHABLE_KEY =
-"sb_publishable_3BE4yCQ_mcVmKDGIvG4mNQ_Etl_7JQr";
-let supabaseClient = null;
-let currentType = "chat";
-try{
-    if(
-        SUPABASE_URL !== "" &&
-        SUPABASE_PUBLISHABLE_KEY !==
-        "PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE"
-    ){
-        supabaseClient =
-            window.supabase.createClient(
-                SUPABASE_URL,
-                SUPABASE_PUBLISHABLE_KEY
-            );
-        console.log("✅ Central History Supabase client created.");
-    }
-}catch(error){
-    console.error(
-        "Supabase initialization error:",
-        error
-    );
-}
-/* ==============================
-   SHOW HISTORY
-   ============================== */
-async function showHistory(type,button){
-    currentType = type;
-    document
-        .querySelectorAll(".category")
-        .forEach(btn=>{
-            btn.classList.remove("active");
-        });
-    button.classList.add("active");
-    const titles = {
-        chat:"💬 Chat History",
-        photo:"📷 Photo Solver History",
-        image:"🖼️ Image Generator History",
-        quiz:"🏆 Quiz Battle History"
-    };
-    document.getElementById("historyTitle")
-        .textContent = titles[type];
-    await loadHistory(type);
-}
-/* ==============================
-   LOAD HISTORY
-   ============================== */
+"use strict";
+const SUPABASE_URL="https://swyvrgpapuralxngfoxd.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_3BE4yCQ_mcVmKDGIvG4mNQ_Etl_7JQr";
+let supabaseClient=null,currentType="chat",loadSequence=0;
+const statusBox=document.getElementById("status"),historyList=document.getElementById("historyList"),historyTitle=document.getElementById("historyTitle"),refreshButton=document.getElementById("refreshButton");
+const TITLES={chat:"💬 AI Chat History",photo:"📷 Photo Solver History",image:"🖼️ Image Generator History",quiz:"🏆 Quiz Battle History"};
+try{if(window.supabase&&SUPABASE_URL&&SUPABASE_PUBLISHABLE_KEY){supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);console.log("Central History Supabase client ready.");}}catch(error){console.error("Supabase initialization error:",error);}
+function setStatus(message){statusBox.textContent=message;}
+function showEmpty(icon,message){historyList.innerHTML="";const box=document.createElement("div");box.className="empty";const symbol=document.createElement("span");symbol.className="empty-icon";symbol.textContent=icon;const text=document.createElement("div");text.textContent=message;box.append(symbol,text);historyList.appendChild(box);}
+function showHistory(type){if(!Object.prototype.hasOwnProperty.call(TITLES,type))return;currentType=type;document.querySelectorAll(".category").forEach(btn=>{const selected=btn.dataset.type===type;btn.classList.toggle("active",selected);btn.setAttribute("aria-pressed",selected?"true":"false");});historyTitle.textContent=TITLES[type];loadHistory(type);}
+async function refreshHistory(){await loadHistory(currentType);}
+async function getSignedInUser(){if(!supabaseClient)throw new Error("Supabase could not be initialized. Check the connection and page script.");const {data,error}=await supabaseClient.auth.getUser();if(error)throw error;return data&&data.user?data.user:null;}
 async function loadHistory(type){
-    const status =
-        document.getElementById("status");
-    const list =
-        document.getElementById("historyList");
-    status.textContent =
-        "Loading history...";
-    list.innerHTML = "";
-    if(!supabaseClient){
-        status.textContent =
-            "Supabase connection is not configured yet.";
-        return;
-    }
-    try{
-        const {data,error} =
-            await supabaseClient.auth.getUser();
-        if(error || !data.user){
-            status.textContent =
-                "Please login to view your history.";
-            list.innerHTML = `
-                <div class="empty">
-                    🔐 Please login first.
-                </div>
-            `;
-            return;
-        }
-        const userId =
-            data.user.id;
-        /* ==========================
-           CHAT HISTORY
-           ========================== */
-        if(type === "chat"){
-            const result =
-                await supabaseClient
-                .from("chat_history")
-                .select(
-                    "id,sender,message,created_at"
-                )
-                .eq("user_id",userId)
-                .order(
-                    "created_at",
-                    {ascending:false}
-                );
-            if(result.error)
-                throw result.error;
-            renderChatHistory(result.data || []);
-            return;
-        }
-        /* ==========================
-           PHOTO SOLVER HISTORY
-           ========================== */
-        if(type === "photo"){
-            const result =
-                await supabaseClient
-                .from("photo_solver_history")
-                .select(
-                    "id,question,answer,language,created_at"
-                )
-                .eq("user_id",userId)
-                .order(
-                    "created_at",
-                    {ascending:false}
-                );
-            if(result.error)
-                throw result.error;
-            renderPhotoHistory(result.data || []);
-            return;
-        }
-        /* ==========================
-           FUTURE IMAGE HISTORY
-           ========================== */
-        if(type === "image"){
-            status.textContent =
-                "🖼️ Image Generator History";
-            list.innerHTML = `
-                <div class="empty">
-                    🖼️ Image Generator History
-                    will appear here when the
-                    Image Generator history backend
-                    is connected.
-                </div>
-            `;
-            return;
-        }
-        /* ==========================
-           FUTURE QUIZ HISTORY
-           ========================== */
-if(type === "quiz"){
-  status.textContent = "🏆 Quiz Battle History";
-
-  try {
-    const { data: userData, error: userError } = await supabaseClient.auth.getUser();
-
-    if(userError) throw userError;
-
-    if(!userData.user){
-      status.textContent = "Please login to view Quiz History.";
-      list.innerHTML = `
-        <div class="empty">
-          🔐 Please login to view your Quiz Battle History.
-        </div>
-      `;
-      return;
-    }
-
-    const { data, error } = await supabaseClient
-      .from("quiz_history")
-      .select("id, subject, score, total_questions, percentage, created_at")
-      .eq("user_id", userData.user.id)
-      .order("created_at", { ascending: false });
-
-    if(error) throw error;
-
-    if(!data || data.length === 0){
-      status.textContent = "No Quiz Battle history yet.";
-      list.innerHTML = `
-        <div class="empty">
-          🏆 No Quiz Battle history yet.
-        </div>
-      `;
-      return;
-    }
-
-    status.textContent = data.length + " Quiz Battle record(s) found.";
-    list.innerHTML = "";
-
-    data.forEach(row => {
-      const item = document.createElement("div");
-      item.className = "item";
-
-      item.innerHTML = `
-        <div class="item-question">
-          🏆 ${escapeHtml(row.subject)} Quiz
-        </div>
-        <div class="item-answer">
-          Score: ${row.score} / ${row.total_questions}<br>
-          Percentage: ${row.percentage}%
-        </div>
-        <div class="item-date">
-          ${formatDate(row.created_at)}
-        </div>
-      `;
-
-      list.appendChild(item);
-    });
-
-  } catch(error) {
-    console.error("Quiz history error:", error);
-    status.textContent = "Unable to load Quiz History.";
-    list.innerHTML = `
-      <div class="empty">
-        ❌ Could not load Quiz Battle History.
-      </div>
-    `;
+ const thisLoad=++loadSequence;setStatus("Loading history…");historyList.innerHTML="";refreshButton.disabled=true;
+ try{
+  const user=await getSignedInUser();if(thisLoad!==loadSequence)return;
+  if(!user){setStatus("Please log in to view your private history.");showEmpty("🔐","Please log in first, then open History again.");return;}
+  if(type==="chat"){
+   const {data,error}=await supabaseClient.from("chat_history").select("id,sender,message,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
+   if(error)throw error;if(thisLoad!==loadSequence)return;renderChatHistory(data||[]);return;
   }
-
-  return;
-}       
-        
-    }catch(error){
-        console.error(
-            "Central History error:",
-            error
-        );
-        status.textContent =
-            "Unable to load history.";
-        list.innerHTML = `
-            <div class="empty">
-                ❌ History could not be loaded.
-                <br><br>
-                Check the browser Console.
-            </div>
-        `;
-    }
+  if(type==="photo"){
+   const {data,error}=await supabaseClient.from("photo_solver_history").select("id,question,answer,language,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
+   if(error)throw error;if(thisLoad!==loadSequence)return;renderPhotoHistory(data||[]);return;
+  }
+  if(type==="image"){if(thisLoad!==loadSequence)return;setStatus("Image Generator history is not connected yet.");showEmpty("🖼️","Your generated images will appear here after Image Generator history storage is implemented.");return;}
+  if(type==="quiz"){
+   const {data,error}=await supabaseClient.from("quiz_history").select("id,subject,score,total_questions,percentage,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
+   if(error)throw error;if(thisLoad!==loadSequence)return;renderQuizHistory(data||[]);return;
+  }
+ }catch(error){if(thisLoad!==loadSequence)return;console.error("Central History load error:",error);setStatus("History could not be loaded. Please check your connection and database permissions.");showEmpty("⚠️",error&&error.message?error.message:"An unexpected error occurred.");}
+ finally{if(thisLoad===loadSequence)refreshButton.disabled=false;}
 }
-/* ==============================
-   RENDER CHAT HISTORY
-   ============================== */
+function createItem(question,answer,meta,date,accent){
+ const item=document.createElement("article");item.className="item";if(accent)item.style.borderLeftColor=accent;
+ const heading=document.createElement("div");heading.className="item-question";heading.textContent=question||"Saved activity";
+ const body=document.createElement("div");body.className="item-answer";body.textContent=answer||"";
+ const metadata=document.createElement("div");metadata.className="item-meta";metadata.textContent=meta||"";
+ const time=document.createElement("div");time.className="item-date";time.textContent=formatDate(date);
+ item.append(heading,body);if(meta)item.appendChild(metadata);if(date)item.appendChild(time);return item;
+}
 function renderChatHistory(rows){
-    const status =
-        document.getElementById("status");
-    const list =
-        document.getElementById("historyList");
-    if(!rows.length){
-        status.textContent =
-            "No chat history yet.";
-        list.innerHTML = `
-            <div class="empty">
-                💬 No chats saved yet.
-            </div>
-        `;
-        return;
-    }
-    status.textContent =
-        rows.length + " chat messages found.";
-    rows.forEach(row=>{
-        const item =
-            document.createElement("div");
-        item.className = "item";
-        item.innerHTML = `
-            <div class="item-question">
-                ${escapeHtml(row.sender)}
-            </div>
-            <div class="item-answer">
-                ${escapeHtml(row.message)}
-            </div>
-            <div class="item-date">
-                ${formatDate(row.created_at)}
-            </div>
-        `;
-        list.appendChild(item);
-    });
+ historyList.innerHTML="";if(!rows.length){setStatus("No AI Chat messages saved yet.");showEmpty("💬","Your saved AI Chat messages will appear here.");return;}
+ setStatus(rows.length+" chat message(s) found.");const fragment=document.createDocumentFragment();
+ rows.forEach(row=>fragment.appendChild(createItem(row.sender?String(row.sender):"Message",row.message,"",row.created_at,"#7893df")));historyList.appendChild(fragment);
 }
-/* ==============================
-   RENDER PHOTO HISTORY
-   ============================== */
 function renderPhotoHistory(rows){
-    const status =
-        document.getElementById("status");
-    const list =
-        document.getElementById("historyList");
-    if(!rows.length){
-        status.textContent =
-            "No Photo Solver history yet.";
-        list.innerHTML = `
-            <div class="empty">
-                📷 No Photo Solver history yet.
-            </div>
-        `;
-        return;
-    }
-    status.textContent =
-        rows.length +
-        " Photo Solver records found.";
-    rows.forEach(row=>{
-        const item =
-            document.createElement("div");
-        item.className = "item";
-        item.innerHTML = `
-            <div class="item-question">
-                📷 ${escapeHtml(row.question)}
-            </div>
-            <div class="item-answer">
-                ${escapeHtml(row.answer)}
-            </div>
-            <div class="item-date">
-                Language: ${escapeHtml(row.language)}
-                • ${formatDate(row.created_at)}
-            </div>
-        `;
-        list.appendChild(item);
-    });
+ historyList.innerHTML="";if(!rows.length){setStatus("No Photo Solver records saved yet.");showEmpty("📷","Your saved Photo Solver questions and answers will appear here.");return;}
+ setStatus(rows.length+" Photo Solver record(s) found.");const fragment=document.createDocumentFragment();
+ rows.forEach(row=>fragment.appendChild(createItem("📷 "+(row.question||"Photo Solver question"),row.answer||"",row.language?"Answer language: "+row.language:"",row.created_at,"#5aa99a")));historyList.appendChild(fragment);
 }
-/* ==============================
-   HELPERS
-   ============================== */
-function formatDate(date){
-    if(!date) return "";
-    return new Date(date)
-        .toLocaleString();
+function renderQuizHistory(rows){
+ historyList.innerHTML="";if(!rows.length){setStatus("No Quiz Battle records found.");showEmpty("🏆","Your completed quiz scores will appear here when they are saved in Quiz History.");return;}
+ setStatus(rows.length+" Quiz Battle record(s) found.");const fragment=document.createDocumentFragment();
+ rows.forEach(row=>{const score=row.score==null?"—":String(row.score),total=row.total_questions==null?"—":String(row.total_questions),percentage=row.percentage==null?"—":String(row.percentage)+"%";fragment.appendChild(createItem("🏆 "+(row.subject||"Quiz")+" Quiz","Score: "+score+" / "+total+"\nPercentage: "+percentage,"",row.created_at,"#d3a34e"));});historyList.appendChild(fragment);
 }
-function escapeHtml(value){
-    if(value === null ||
-       value === undefined){
-        return "";
-    }
-    return String(value)
-        .replace(/&/g,"&amp;")
-        .replace(/</g,"&lt;")
-        .replace(/>/g,"&gt;")
-        .replace(/"/g,"&quot;")
-        .replace(/'/g,"&#039;");
-}
-/* ==============================
-   START
-   ============================== */
-loadHistory("chat");
+function formatDate(value){if(!value)return"";const date=new Date(value);if(Number.isNaN(date.getTime()))return"";return date.toLocaleString();}
+document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll(".category").forEach(btn=>btn.setAttribute("aria-pressed",btn.dataset.type==="chat"?"true":"false"));loadHistory("chat");});
 </script>
 </body>
 </html>
